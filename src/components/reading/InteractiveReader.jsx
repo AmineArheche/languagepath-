@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Volume2, VolumeX, Gauge, Sparkles, BookOpen, AlertCircle, X } from "lucide-react";
 import { useSpeech } from "../../hooks/useSpeech";
+import { useProgress } from "../../context/ProgressContext";
 import { WordInspectorModal } from "./WordInspectorModal";
 import { Button } from "../common/Button";
 import { useExercise } from "../../context/ExerciseContext";
@@ -82,7 +83,17 @@ export function InteractiveReader({
   activeEvidenceSpan = null,
   onClearEvidence
 }) {
-  const { speak, stop, isSpeaking, hasGermanVoice, voiceSetupTip } = useSpeech();
+  const { activeTargetLanguage } = useProgress?.() || {};
+  const speechLangMap = {
+    de: "de-DE",
+    es: "es-ES",
+    fr: "fr-FR",
+    en: "en-US",
+    it: "it-IT",
+    ar: "ar-SA"
+  };
+  const activeLangCode = speechLangMap[activeTargetLanguage] || "de-DE";
+  const { speak, stop, isSpeaking, hasGermanVoice, voiceSetupTip } = useSpeech({ lang: activeLangCode });
   const exerciseState = useExercise();
   const activeHighlightSpans = exerciseState?.activeHighlightSpans || [];
   const highlightPassageSpans = exerciseState?.highlightPassageSpans;
@@ -199,8 +210,8 @@ export function InteractiveReader({
 
   return (
     <div className="space-y-4">
-      {/* Voice Warning Banner (if no German voice detected in browser) */}
-      {!hasGermanVoice && (
+      {/* Voice Warning Banner (if no German voice detected in browser for German curriculum) */}
+      {(!activeTargetLanguage || activeTargetLanguage === "de") && !hasGermanVoice && (
         <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-bold">
@@ -234,7 +245,7 @@ export function InteractiveReader({
             icon={isSpeaking ? VolumeX : Volume2}
             className={isSpeaking ? "animate-pulse" : ""}
           >
-            {isSpeaking ? "Stop Audio" : "Listen (de-DE)"}
+            {isSpeaking ? "Stop Audio" : `Listen (${activeLangCode})`}
           </Button>
 
           {/* Speed Toggle (Slow / Normal) */}

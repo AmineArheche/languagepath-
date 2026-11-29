@@ -343,21 +343,33 @@ export function getRubric(institution = "goethe", level = "A1", module = "writin
   const normLevel = (level || "A1").toUpperCase().trim();
 
   const isSpeaking = module === "speaking";
-  const sourcePool = isSpeaking ? SPEAKING_RUBRICS : RUBRICS;
+  const sourcePool = (isSpeaking ? SPEAKING_RUBRICS : RUBRICS) || {};
 
-  const rubric = sourcePool[normInst] || sourcePool.goethe;
-  const levelRubric = rubric.levels?.[normLevel] || rubric.levels?.A1 || Object.values(rubric.levels)[0];
+  const rubric = sourcePool[normInst] || sourcePool.goethe || Object.values(sourcePool)[0] || {
+    institution: normInst,
+    name: "General Exam Rubric",
+    source: "official",
+    levels: {}
+  };
+  const levelsObj = rubric.levels || {};
+  const levelRubric = levelsObj[normLevel] || levelsObj.A1 || Object.values(levelsObj)[0] || {
+    level: normLevel,
+    moduleName: isSpeaking ? "Sprechen" : "Schreiben",
+    maxPoints: 25,
+    criteria: [],
+    source: "official"
+  };
 
   return {
-    institution: rubric.institution,
-    examName: rubric.name,
+    institution: rubric.institution || normInst,
+    examName: rubric.name || "Standard Exam",
     verified: false,
-    institutionSource: rubric.source,
-    level: levelRubric.level,
-    moduleName: levelRubric.moduleName,
-    maxPoints: levelRubric.maxPoints,
-    criteria: levelRubric.criteria,
-    source: levelRubric.source
+    institutionSource: rubric.source || "official",
+    level: levelRubric.level || normLevel,
+    moduleName: levelRubric.moduleName || (isSpeaking ? "Sprechen" : "Schreiben"),
+    maxPoints: levelRubric.maxPoints ?? 25,
+    criteria: Array.isArray(levelRubric.criteria) ? levelRubric.criteria : [],
+    source: levelRubric.source || "official"
   };
 }
 

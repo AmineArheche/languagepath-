@@ -244,88 +244,108 @@ export function ReadingPage() {
           </div>
 
           {/* Text Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {textsInLevel.map((item) => {
-              const scoreRecord = getReadingScore(item.id);
-              const isCompleted = scoreRecord && scoreRecord.bestScore > 0;
+          {textsInLevel.length === 0 ? (
+            <div className="text-center py-12 px-4 rounded-3xl bg-slate-900 border border-slate-800">
+              <BookOpen className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-200">
+                No texts found for Level {selectedLevel}
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                Graded passages for {activeCurriculum?.languageName || "this language"} are available in other levels.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setSelectedLevel("A1")}
+                className="mt-4"
+              >
+                Go to Level A1
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {textsInLevel.map((item) => {
+                const scoreRecord = getReadingScore(item.id);
+                const isCompleted = scoreRecord && scoreRecord.bestScore > 0;
 
-              return (
-                <div
-                  key={item.id}
-                  data-testid="reading-card"
-                  onClick={() => handleSelectText(item.id)}
-                  className="group relative flex flex-col justify-between p-5 rounded-3xl bg-slate-900 border border-slate-800 hover:border-amber-500/60 shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-300 cursor-pointer text-left"
-                >
-                  <div className="space-y-3">
-                    {/* Top badging */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${item.level === "A1"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
-                            : item.level === "A2"
-                              ? "bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300"
-                              : item.level === "B1"
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300"
-                                : "bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300"
-                            }`}
-                        >
-                          {item.level}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                          {item.category}
-                        </span>
-                      </div>
-
-                      {isCompleted && (
-                        <div className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>
-                            {scoreRecord.bestScore}/{scoreRecord.total}
+                return (
+                  <div
+                    key={item.id}
+                    data-testid="reading-card"
+                    onClick={() => handleSelectText(item.id)}
+                    className="group relative flex flex-col justify-between p-5 rounded-3xl bg-slate-900 border border-slate-800 hover:border-amber-500/60 shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-300 cursor-pointer text-left"
+                  >
+                    <div className="space-y-3">
+                      {/* Top badging */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${item.level === "A1"
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
+                              : item.level === "A2"
+                                ? "bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300"
+                                : item.level === "B1"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300"
+                                  : "bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300"
+                              }`}
+                          >
+                            {item.level}
+                          </span>
+                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            {item.category}
                           </span>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Titles */}
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                        {item.englishTitle}
+                        {isCompleted && (
+                          <div className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>
+                              {scoreRecord.bestScore}/{scoreRecord.total}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Titles */}
+                      <div>
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+                          {item.englishTitle}
+                        </p>
+                      </div>
+
+                      {/* Excerpt preview */}
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                        {item.content}
                       </p>
                     </div>
 
-                    {/* Excerpt preview */}
-                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
-                      {item.content}
-                    </p>
-                  </div>
+                    {/* Card Footer */}
+                    <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          {item.estimatedReadTime}
+                        </span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1">
+                          <HelpCircle className="w-3.5 h-3.5" />
+                          {(item.questions || []).length} questions
+                        </span>
+                      </div>
 
-                  {/* Card Footer */}
-                  <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center gap-2">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {item.estimatedReadTime}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        {item.questions.length} questions
+                      <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                        {isCompleted ? "Read again" : "Start reading"}
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
-
-                    <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      {isCompleted ? "Read again" : "Start reading"}
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

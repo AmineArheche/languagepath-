@@ -68,7 +68,8 @@ export function ExamPrepPage() {
   } = useProgress();
 
   const institutions = useMemo(() => {
-    return getExamInstitutions ? getExamInstitutions() : EXAM_INSTITUTIONS;
+    const list = getExamInstitutions ? getExamInstitutions() : EXAM_INSTITUTIONS;
+    return Array.isArray(list) ? list : EXAM_INSTITUTIONS;
   }, [getExamInstitutions, activeTargetLanguage]);
 
   // Selected Exam Institution & CEFR Level
@@ -119,14 +120,14 @@ export function ExamPrepPage() {
     if (getExamConfig) {
       return getExamConfig(activeInstId, currentLevel);
     }
-    return getExam(activeInstId, currentLevel);
+    return getExam(activeInstId, currentLevel) || {};
   }, [getExamConfig, activeInstId, currentLevel]);
 
-  const activeModules = currentExam.modules || [];
+  const activeModules = currentExam?.modules || [];
 
   // Active module object
   const currentModule = useMemo(() => {
-    return activeModules.find((m) => m.id === activeModuleTab) || activeModules[0];
+    return activeModules.find((m) => m.id === activeModuleTab) || activeModules[0] || null;
   }, [activeModules, activeModuleTab]);
 
   // Past exam attempts for selected institution & level

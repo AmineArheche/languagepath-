@@ -231,14 +231,16 @@ export function useSpeech({
       );
       if (match) {
         setGermanVoice(match.voice);
+        const prefix = (lang || "de").toLowerCase().split("-")[0];
         try {
+          localStorage.setItem(`languagepath_preferred_voice_${prefix}`, match.name);
           localStorage.setItem(PREFERRED_VOICE_STORAGE_KEY, match.name);
         } catch {
           // ignore
         }
       }
     },
-    [availableVoices]
+    [availableVoices, lang]
   );
 
   // Stop both active audio and TTS
@@ -279,21 +281,36 @@ export function useSpeech({
           utterance.voice = activeVoice;
         }
 
+        let resumeTimer = null;
+
+        const cleanup = () => {
+          if (resumeTimer) {
+            clearInterval(resumeTimer);
+            resumeTimer = null;
+          }
+          setIsSpeaking(false);
+          setActiveSource(null);
+        };
+
         utterance.onstart = () => {
           setIsSpeaking(true);
           setActiveSource("tts");
+          // Chromium bugfix: prevent audio pause during long sentences
+          resumeTimer = setInterval(() => {
+            if (typeof window !== "undefined" && window.speechSynthesis?.speaking) {
+              window.speechSynthesis.resume();
+            }
+          }, 5000);
           if (onStart) onStart();
         };
 
         utterance.onend = () => {
-          setIsSpeaking(false);
-          setActiveSource(null);
+          cleanup();
           if (onEnd) onEnd();
         };
 
         utterance.onerror = (err) => {
-          setIsSpeaking(false);
-          setActiveSource(null);
+          cleanup();
           if (onError) onError(err);
         };
 

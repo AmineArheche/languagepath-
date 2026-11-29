@@ -19,10 +19,11 @@ export function GrammarPage() {
 
   // Interleaving generator: mixes diverse topics in round-robin sequence
   const interleavedExercises = useMemo(() => {
-    const topics = Array.from(new Set(allGrammarExercises.map((e) => e.topic).filter(Boolean)));
+    const list = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const topics = Array.from(new Set(list.map((e) => e.topic).filter(Boolean)));
     const grouped = {};
     topics.forEach((t) => {
-      grouped[t] = allGrammarExercises.filter((e) => e.topic === t);
+      grouped[t] = list.filter((e) => e.topic === t);
     });
 
     const result = [];
@@ -39,19 +40,21 @@ export function GrammarPage() {
 
   // Exercises to practice
   const exercisesToRun = useMemo(() => {
+    const list = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
     if (customDrillExercises && customDrillExercises.length > 0) {
       return customDrillExercises;
     }
     if (isDrillingWeakSpots) {
-      return getWeakSpotExercises();
+      const weakList = getWeakSpotExercises ? getWeakSpotExercises() : [];
+      return Array.isArray(weakList) ? weakList : [];
     }
     if (activeTab === "interleaved") {
       return interleavedExercises;
     }
     if (selectedTopic === "all") {
-      return allGrammarExercises;
+      return list;
     }
-    return allGrammarExercises.filter((e) => e.topic === selectedTopic);
+    return list.filter((e) => e.topic === selectedTopic);
   }, [allGrammarExercises, selectedTopic, isDrillingWeakSpots, getWeakSpotExercises, customDrillExercises, activeTab, interleavedExercises]);
 
   const handleStartWeakSpotDrill = (recommendedExercises) => {

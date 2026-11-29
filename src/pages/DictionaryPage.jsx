@@ -13,7 +13,7 @@ export function DictionaryPage() {
   const combinedWords = useMemo(() => {
     const map = new Map();
 
-    allFlashcards.forEach((card) => {
+    (Array.isArray(allFlashcards) ? allFlashcards : []).forEach((card) => {
       const headword = card.word || card.german || "";
       if (!headword) return;
       map.set(headword.toLowerCase(), {
@@ -30,7 +30,7 @@ export function DictionaryPage() {
       });
     });
 
-    curriculumWords.forEach((word) => {
+    (Array.isArray(curriculumWords) ? curriculumWords : []).forEach((word) => {
       const headword = word.word || word.german || "";
       if (!headword) return;
       const key = headword.toLowerCase();
@@ -157,7 +157,7 @@ export function DictionaryPage() {
       {/* Words Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {filteredWords.map((word) => {
-          const isStarred = progress.starredCards?.includes(word.id);
+          const isStarred = Array.isArray(progress.starredCards) && progress.starredCards.includes(word.id);
           const article = word.article || word.gender;
 
           return (

@@ -55,27 +55,30 @@ export function PracticePage({ onNavigate }) {
 
   // Study Queue for today (due reviews first, then new, interleaved by theme)
   const studyQueueResult = useMemo(() => {
-    return getStudyQueue(allFlashcards);
+    return getStudyQueue ? getStudyQueue(Array.isArray(allFlashcards) ? allFlashcards : []) : { queue: [] };
   }, [allFlashcards, getStudyQueue, progress.srsCards, newCardsLimit, maxReviewsLimit]);
 
-  const dueCards = useMemo(() => getDueCards(allFlashcards), [allFlashcards, progress.srsCards, getDueCards]);
+  const dueCards = useMemo(() => {
+    return getDueCards ? getDueCards(Array.isArray(allFlashcards) ? allFlashcards : []) : [];
+  }, [allFlashcards, progress.srsCards, getDueCards]);
 
   // Filtered card list based on active tab
   const displayedCards = useMemo(() => {
+    const list = Array.isArray(allFlashcards) ? allFlashcards : [];
     switch (activeTab) {
       case "due":
-        return studyQueueResult.queue;
+        return studyQueueResult?.queue || [];
       case "custom":
-        return customCards;
+        return Array.isArray(customCards) ? customCards : [];
       case "starred":
-        return allFlashcards.filter((c) => progress.starredCards?.includes(c.id));
+        return list.filter((c) => Array.isArray(progress.starredCards) && progress.starredCards.includes(c.id));
       case "A1":
-        return allFlashcards.filter((c) => c.level === "A1");
+        return list.filter((c) => c.level === "A1");
       case "all":
       default:
-        return allFlashcards;
+        return list;
     }
-  }, [activeTab, allFlashcards, studyQueueResult.queue, customCards, progress.starredCards]);
+  }, [activeTab, allFlashcards, studyQueueResult, customCards, progress.starredCards]);
 
   const handleLimitsChange = (field, value) => {
     const num = Math.max(1, parseInt(value, 10) || 1);
@@ -83,7 +86,8 @@ export function PracticePage({ onNavigate }) {
   };
 
   const { stats, forecast } = srsMetrics;
-  const maxForecastDue = Math.max(...(forecast.map((d) => d.dueCount) || [1]), 1);
+  const safeForecast = Array.isArray(forecast) ? forecast : [];
+  const maxForecastDue = Math.max(...(safeForecast.length > 0 ? safeForecast.map((d) => d.dueCount || 0) : [1]), 1);
 
   return (
     <div className="max-w-4xl mx-auto py-4 px-3 sm:px-6 space-y-6">
@@ -365,8 +369,8 @@ export function PracticePage({ onNavigate }) {
 
             {/* Interactive Forecast Bar Chart */}
             <div className="grid grid-cols-7 sm:grid-cols-14 gap-2 items-end h-44 pt-6 pb-2">
-              {forecast.map((day) => {
-                const heightPercent = Math.max(8, Math.round((day.dueCount / maxForecastDue) * 100));
+              {safeForecast.map((day) => {
+                const heightPercent = Math.max(8, Math.round(((day.dueCount || 0) / maxForecastDue) * 100));
                 return (
                   <div key={day.dayIndex} className="flex flex-col items-center gap-1.5 h-full justify-end group">
                     <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 opacity-90">
