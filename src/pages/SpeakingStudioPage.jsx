@@ -253,6 +253,10 @@ export function SpeakingStudioPage({ onNavigate }) {
   }, [activeTargetLanguage]);
 
   const activeInstitutions = INSTITUTIONS_BY_LANG[activeTargetLanguage] || INSTITUTIONS;
+  const activeInstitutionName =
+    activeInstitutions.find((i) => i.id === selectedRubric)?.name ||
+    activeInstitutions[0]?.name ||
+    rubricDetails.institution;
 
   // Speaking history isolated per language
   const spkHistoryKey = activeTargetLanguage && activeTargetLanguage !== "de"
@@ -422,7 +426,7 @@ export function SpeakingStudioPage({ onNavigate }) {
               Official Oral Examination Rubric
             </span>
             <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
-              {rubricDetails.institution} &bull; {rubricDetails.moduleName || rubricDetails.examName}
+              {activeInstitutionName} &bull; {rubricDetails.level} Oral Criteria
             </h3>
           </div>
 

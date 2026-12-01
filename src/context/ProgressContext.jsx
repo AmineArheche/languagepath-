@@ -52,7 +52,7 @@ const TARGET_WORDS_BY_LEVEL = {
 const INITIAL_PROGRESS = {
   xp: 0,
   streak: 1,
-  activeLevel: "A1",
+  activeLevel: null,
   lastActiveDate: new Date().toISOString().split("T")[0],
   completedLessons: [],
   unitProgress: {}, // { [unitId]: number (0 - 100) }
@@ -108,7 +108,7 @@ function getStoredProgressSync(userId, lang) {
           unitProgress: parsed.unitProgress || {},
           activeLevel: ["A1", "A2", "B1", "B2"].includes((parsed.activeLevel || "").toUpperCase())
             ? parsed.activeLevel.toUpperCase()
-            : "A1",
+            : null,
           completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : []
         };
       }
@@ -822,7 +822,11 @@ export function ProgressProvider({ children }) {
       if (index <= 0) return true; // First unit is always unlocked
 
       const unit = orderedUnits[index];
-      const activeLvl = (progress.activeLevel || "A1").toUpperCase();
+      const activeLvl = (
+        progress.activeLevel ||
+        auth?.languagesProgress?.[activeTargetLanguage]?.level ||
+        "A1"
+      ).toUpperCase();
       if (unit && unit.unitNumber === 1 && (unit.levelId || "").toUpperCase() === activeLvl) {
         return true; // First unit of user's chosen CEFR level is unlocked
       }
@@ -835,11 +839,16 @@ export function ProgressProvider({ children }) {
       const prevMastery = getUnitMastery(previousUnit.id);
       return prevMastery >= 70;
     },
-    [orderedUnits, progress.unlockedOverrides, progress.activeLevel, getUnitMastery]
+    [orderedUnits, progress.unlockedOverrides, progress.activeLevel, auth?.languagesProgress, activeTargetLanguage, getUnitMastery]
   );
 
-  const activeLevel = ["A1", "A2", "B1", "B2"].includes((progress.activeLevel || "").toUpperCase())
-    ? progress.activeLevel.toUpperCase()
+  const rawActiveLevel = (
+    progress.activeLevel ||
+    auth?.languagesProgress?.[activeTargetLanguage]?.level ||
+    "A1"
+  ).toUpperCase();
+  const activeLevel = ["A1", "A2", "B1", "B2"].includes(rawActiveLevel)
+    ? rawActiveLevel
     : "A1";
 
   const selectLearningLevel = useCallback(

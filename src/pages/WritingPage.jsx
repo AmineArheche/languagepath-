@@ -56,31 +56,35 @@ export function WritingPage() {
 
   const RUBRICS_BY_LANG = {
     de: [
-      { id: "goethe", label: "Goethe" },
-      { id: "telc", label: "telc" },
-      { id: "osd", label: "ÖSD" },
-      { id: "dtz", label: "DTZ" },
-      { id: "testdaf", label: "TestDaF" }
+      { id: "goethe", label: "Goethe", full: "Goethe-Institut" },
+      { id: "telc", label: "telc", full: "telc Deutsch" },
+      { id: "osd", label: "ÖSD", full: "ÖSD Österreich" },
+      { id: "dtz", label: "DTZ", full: "Deutsch-Test für Zuwanderer" },
+      { id: "testdaf", label: "TestDaF", full: "TestDaF" }
     ],
     it: [
-      { id: "goethe", label: "CELI" },
-      { id: "telc", label: "CILS" }
+      { id: "goethe", label: "CELI", full: "Università per Stranieri di Perugia (CELI)" },
+      { id: "telc", label: "CILS", full: "Università per Stranieri di Siena (CILS)" }
     ],
     es: [
-      { id: "goethe", label: "DELE" },
-      { id: "telc", label: "SIELE" }
+      { id: "goethe", label: "DELE", full: "Instituto Cervantes (DELE)" },
+      { id: "telc", label: "SIELE", full: "SIELE Global" }
     ],
     fr: [
-      { id: "goethe", label: "DELF" },
-      { id: "telc", label: "DALF" }
+      { id: "goethe", label: "DELF", full: "France Éducation International (DELF)" },
+      { id: "telc", label: "DALF", full: "France Éducation (DALF)" }
     ],
     en: [
-      { id: "goethe", label: "IELTS" },
-      { id: "telc", label: "TOEFL" }
+      { id: "goethe", label: "IELTS", full: "British Council / Cambridge (IELTS)" },
+      { id: "telc", label: "TOEFL", full: "ETS TOEFL iBT" }
     ],
-    ar: [{ id: "goethe", label: "CIMA" }]
+    ar: [{ id: "goethe", label: "CIMA", full: "Institut du Monde Arabe (CIMA)" }]
   };
   const visibleRubrics = RUBRICS_BY_LANG[activeTargetLanguage] || RUBRICS_BY_LANG.de;
+  const activeInstitutionDisplay =
+    visibleRubrics.find((r) => r.id === rubricInstitution)?.full ||
+    visibleRubrics[0]?.full ||
+    activeRubric.institution;
 
   // Past submissions history isolated per language
   const historyKey = activeTargetLanguage && activeTargetLanguage !== "de"
@@ -487,8 +491,7 @@ export function WritingPage() {
               <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 flex flex-wrap items-center justify-between gap-2">
                 <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <span>Scoring Rubric:</span>
-                  <span className="text-amber-800 dark:text-amber-300 font-extrabold">{activeRubric.institution} ({activeRubric.maxPoints} Pkt)</span>
-                  <span className="text-[10px] text-slate-400 font-mono">(verified: false)</span>
+                  <span className="text-amber-800 dark:text-amber-300 font-extrabold">{activeInstitutionDisplay} ({activeRubric.maxPoints} Pkt)</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1">

@@ -242,6 +242,7 @@ test.describe("DeutschPath Smoke Suite", () => {
     await expect(page.locator("input[type='text']").first()).toBeVisible({ timeout: 10000 });
 
     await page.locator("[data-testid='nav-roadmap']").first().click();
+    await page.locator("[data-testid='roadmap-level-A1']").first().click();
     await expect(page.locator("text=A1 • Absolute Beginner")).toBeVisible({ timeout: 10000 });
 
     // Turn off network (simulate 100% offline flight mode)
@@ -437,6 +438,48 @@ test.describe("DeutschPath Smoke Suite", () => {
     // 6. Dictionary: Italian vocabulary
     await page.locator("[data-testid='nav-dictionary']").first().click();
     await expect(page.getByRole("heading", { name: "Caffè" })).toBeVisible({ timeout: 5000 });
+
+    expect(uncaughtErrors).toEqual([]);
+  });
+
+  test("11. Selecting English syncs Writing Studio, IELTS Rubric, Grammar, and Article Drill with zero German leaks", async ({ page }) => {
+    const uncaughtErrors = [];
+    page.on("pageerror", (err) => uncaughtErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      localStorage.setItem("deutschpath_onboarded", "true");
+    });
+
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    // Switch target language to Anglais via Navbar Language Switcher
+    await page.getByRole("button", { name: "Sélecteur de langue d'apprentissage" }).click();
+    const addLangBtn = page.locator("button:has-text('Ajouter une langue')").first();
+    if (await addLangBtn.isVisible()) {
+      await addLangBtn.click();
+    }
+    await page.locator("button:has-text('Anglais')").first().click();
+
+    // Verify Level Switcher reflects B2 (inherited from demo English profile) or lets user pick A1..B2
+    const lvlBtn = page.locator("[data-testid='level-switcher-btn']").first();
+    await expect(lvlBtn).toContainText("B2", { timeout: 5000 });
+
+    // Open Writing Studio -> check English content & British Council / Cambridge IELTS rubric
+    await page.locator("[data-testid='nav-writing']").first().click();
+    await expect(page.locator("h1:has-text('Writing Studio')")).toContainText(/Anglais|English/i, { timeout: 5000 });
+    await expect(page.locator("text=British Council / Cambridge (IELTS)")).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=Essay: AI in University Education").first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=Sehr geehrter")).not.toBeVisible();
+    await expect(page.locator("text=Goethe-Institut")).not.toBeVisible();
+
+    // Open Grammar -> English topics
+    await page.locator("[data-testid='nav-grammar']").first().click();
+    await expect(page.locator("text=Present Simple vs Present Continuous").first()).toBeVisible({ timeout: 5000 });
+
+    // Open Rapid Drill -> English a / an / the drill
+    await page.locator("[data-testid='nav-gender']").first().click();
+    await expect(page.locator("text=a / an / the").first()).toBeVisible({ timeout: 5000 });
 
     expect(uncaughtErrors).toEqual([]);
   });
