@@ -247,7 +247,7 @@ export function LevelReadinessCard({ onNavigateToExams, onNavigateToRoadmap }) {
           <li className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
             <span>
-              Achieve &ge; 60/100 points on the Goethe {currentBaseLevel} Mock Exam.
+              Achieve &ge; 60/100 points on the {examName} {currentBaseLevel} Mock Exam.
             </span>
           </li>
         </ul>
@@ -260,7 +260,7 @@ export function LevelReadinessCard({ onNavigateToExams, onNavigateToRoadmap }) {
               onClick={onNavigateToExams}
               className="w-full justify-between"
             >
-              <span>Take Goethe {currentBaseLevel} Mock Exam</span>
+              <span>Take {examName} {currentBaseLevel} Mock Exam</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>

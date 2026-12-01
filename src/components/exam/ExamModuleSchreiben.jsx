@@ -132,7 +132,7 @@ export function ExamModuleSchreiben({ moduleData, answers = {}, onAnswerChange, 
                   disabled={isSubmitted}
                   value={textValue}
                   onChange={(e) => onAnswerChange(task.id, e.target.value)}
-                  placeholder="Schreiben Sie hier Ihren Text auf Deutsch..."
+                  placeholder="Write your response here..."
                   className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-sans"
                 />
               </div>
@@ -143,7 +143,7 @@ export function ExamModuleSchreiben({ moduleData, answers = {}, onAnswerChange, 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
                   <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Goethe-Musterlösung (Model Answer):</span>
+                  <span>Model Answer:</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed italic whitespace-pre-line">
                   "{task.modelAnswer}"

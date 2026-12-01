@@ -176,10 +176,10 @@ export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence 
               <div>
                 <h4 className="text-lg font-black tracking-tight">
                   {currentScore === questions.length
-                    ? "Perfekt! Ausgezeichnet! 🎉"
+                    ? "Perfect Score! 🎉"
                     : currentScore >= 2
-                      ? "Sehr gut gemacht! 👍"
-                      : "Übung macht den Meister! 💪"}
+                      ? "Great Job! 👍"
+                      : "Keep Practicing! 💪"}
                 </h4>
                 <p className="text-sm text-amber-100 mt-0.5">
                   You scored <span className="font-extrabold">{currentScore} out of {questions.length}</span> correct

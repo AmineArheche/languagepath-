@@ -48,7 +48,7 @@ export function ExamTimer({
       <div className="flex items-center gap-2.5">
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
         <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-          Official Goethe Mock Exam
+          Official Mock Exam
         </span>
         {activeModuleTitle && (
           <span className="text-xs px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold hidden md:inline-block">

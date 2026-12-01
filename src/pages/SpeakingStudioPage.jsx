@@ -393,18 +393,16 @@ export function SpeakingStudioPage({ onNavigate }) {
               <button
                 key={lvl}
                 onClick={() => setSelectedLevel(lvl)}
-                className={`p-3.5 rounded-2xl text-left border transition-all ${
-                  isActive
-                    ? "bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-500/20 scale-[1.02]"
-                    : "bg-slate-900 border-slate-800 text-slate-300 hover:border-rose-400"
-                }`}
+                className={`p-3.5 rounded-2xl text-left border transition-all ${isActive
+                  ? "bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-500/20 scale-[1.02]"
+                  : "bg-slate-900 border-slate-800 text-slate-300 hover:border-rose-400"
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-black">{lvl}</span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      isActive ? "bg-white/20 text-white" : "bg-slate-800 text-slate-400"
-                    }`}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? "bg-white/20 text-white" : "bg-slate-800 text-slate-400"
+                      }`}
                   >
                     {lvl === "A1" ? "15 Pkt" : "25 Pkt"}
                   </span>
@@ -451,11 +449,10 @@ export function SpeakingStudioPage({ onNavigate }) {
               <button
                 key={inst.id}
                 onClick={() => setSelectedRubric(inst.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  isActive
-                    ? "bg-rose-500 text-white shadow-2xs"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isActive
+                  ? "bg-rose-500 text-white shadow-2xs"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  }`}
               >
                 {inst.name}
               </button>
@@ -491,11 +488,10 @@ export function SpeakingStudioPage({ onNavigate }) {
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
           <button
             onClick={() => setActiveMode("simulation")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${
-              activeMode === "simulation"
-                ? "bg-rose-500 text-white shadow-sm"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${activeMode === "simulation"
+              ? "bg-rose-500 text-white shadow-sm"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <Award className="w-3.5 h-3.5" />
             <span>Full Exam Simulation ({selectedLevel})</span>
@@ -503,11 +499,10 @@ export function SpeakingStudioPage({ onNavigate }) {
 
           <button
             onClick={() => setActiveMode("drills")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${
-              activeMode === "drills"
-                ? "bg-rose-500 text-white shadow-sm"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${activeMode === "drills"
+              ? "bg-rose-500 text-white shadow-sm"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <Layers className="w-3.5 h-3.5" />
             <span>Oral Task Drills ({drillTasks.length})</span>
@@ -515,11 +510,10 @@ export function SpeakingStudioPage({ onNavigate }) {
 
           <button
             onClick={() => setActiveMode("custom")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${
-              activeMode === "custom"
-                ? "bg-rose-500 text-white shadow-sm"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-extrabold transition-all ${activeMode === "custom"
+              ? "bg-rose-500 text-white shadow-sm"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
           >
             <PlusCircle className="w-3.5 h-3.5" />
             <span>Custom Topic</span>
@@ -535,11 +529,10 @@ export function SpeakingStudioPage({ onNavigate }) {
                 <button
                   key={t.id}
                   onClick={() => setSelectedDrillId(t.id)}
-                  className={`p-4 rounded-2xl text-left border transition-all ${
-                    isSelected
-                      ? "bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-slate-900 dark:text-white ring-2 ring-rose-400/20"
-                      : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
-                  }`}
+                  className={`p-4 rounded-2xl text-left border transition-all ${isSelected
+                    ? "bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-slate-900 dark:text-white ring-2 ring-rose-400/20"
+                    : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
+                    }`}
                 >
                   <span className="text-[10px] font-black uppercase tracking-wider text-rose-500 block">
                     {t.theme || "Speaking Drill"}

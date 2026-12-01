@@ -168,7 +168,7 @@ export function ExamModuleHoeren({ moduleData, answers = {}, onAnswerChange, isS
             </button>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300">
-            {voiceSetupTip.message} For authentic Goethe listening comprehension practice, install a de-DE voice pack:
+            {voiceSetupTip.message} For authentic listening comprehension practice, install a native speech voice pack for {speechCode}:
           </p>
           {showVoiceTip && (
             <ul className="list-disc list-inside space-y-1.5 pl-1 text-[11px] text-slate-700 dark:text-slate-300 bg-white/60 dark:bg-slate-900/60 p-3 rounded-xl border border-amber-200 dark:border-amber-900/60">

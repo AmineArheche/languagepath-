@@ -445,6 +445,17 @@ export function generateOfflineWritingEvaluation({
   const words = userText.trim().split(/\s+/).filter(Boolean);
   const wordCount = words.length;
 
+  const langKeyMap = {
+    german: "de", deutsch: "de", de: "de",
+    english: "en", en: "en",
+    spanish: "es", espagnol: "es", español: "es", es: "es",
+    french: "fr", français: "fr", fr: "fr",
+    italian: "it", italien: "it", italiano: "it", it: "it",
+    arabic: "ar", arabe: "ar", "العربية": "ar", ar: "ar"
+  };
+  const resolvedLang = langKeyMap[(targetLanguage || "de").toLowerCase().trim()] || "de";
+  const isGerman = resolvedLang === "de";
+
   // 1. Word count vs minimum requirement
   let minWords = 30;
   const wordMatch = targetWords.match(/(\d+)\s*-\s*(\d+)/);
@@ -457,131 +468,161 @@ export function generateOfflineWritingEvaluation({
   const wordShortfall = wordCount < minWords;
   const wordRatio = Math.min(1.0, wordCount / minWords);
 
-  // 2. Connector detection
-  const CONNECTORS = [
-    "und", "oder", "aber", "denn", "weil", "da", "dass", "wenn", "obwohl",
-    "trotzdem", "deshalb", "daher", "jedoch", "sondern", "während", "sodass", "damit"
-  ];
+  const langKeyMap = {
+    english: "en", en: "en",
+    spanish: "es", espagnol: "es", español: "es", es: "es",
+    french: "fr", français: "fr", fr: "fr",
+    italian: "it", italien: "it", italiano: "it", it: "it",
+    arabic: "ar", arabe: "ar", "العربية": "ar", ar: "ar"
+  };
+  const resolvedLang = langKeyMap[(targetLanguage || "de").toLowerCase().trim()] || "de";
+
+  // 2. Connector detection per language
+  const CONNECTORS_MAP = {
+    de: ["und", "oder", "aber", "denn", "weil", "da", "dass", "wenn", "obwohl", "trotzdem", "deshalb", "daher", "jedoch", "sondern", "während", "sodass", "damit"],
+    en: ["and", "or", "but", "because", "although", "however", "therefore", "moreover", "while", "since", "unless"],
+    es: ["y", "o", "pero", "porque", "aunque", "sin embargo", "además", "mientras", "por lo tanto"],
+    fr: ["et", "ou", "mais", "parce que", "bien que", "cependant", "donc", "de plus", "pendant que"],
+    it: ["e", "o", "ma", "perché", "anche se", "tuttavia", "quindi", "inoltre", "mentre"],
+    ar: ["و", "أو", "لكن", "لأن", "مع أن", "لذلك", "بالإضافة", "بينما"]
+  };
+  const CONNECTORS = CONNECTORS_MAP[resolvedLang] || CONNECTORS_MAP.de;
   const detectedConnectors = [];
   CONNECTORS.forEach((c) => {
-    const regex = new RegExp(`\\b${c}\\b`, "i");
-    if (regex.test(userText)) {
-      detectedConnectors.push(c);
+    if (resolvedLang === "ar") {
+      if (userText.includes(c)) detectedConnectors.push(c);
+    } else {
+      const regex = new RegExp(`\\b${c}\\b`, "i");
+      if (regex.test(userText)) detectedConnectors.push(c);
     }
   });
 
   // 3. Greeting and Closing detection
-  const hasGreeting = /\b(Sehr geehrte[rn]?|Liebe[r]?|Hallo|Guten Tag|Guten Morgen|Hi)\b/i.test(userText);
-  const hasClosing = /\b(Mit freundlichen Grüßen|Viele Grüße|Liebe Grüße|Herzliche Grüße|Bis bald|Dein[e]?\b|Ihr[e]?\b)/i.test(userText);
-
-  // 4. Formal vs Informal address consistency
-  const formalMatches = userText.match(/\b(Sie|Ihnen|Ihr|Ihre|Ihrem|Ihren|Ihres)\b/g) || [];
-  const informalMatches = userText.match(/\b(du|dir|dich|dein|deine|deinem|deinen|deiner|deines|ihr|euch|euer|eure)\b/gi) || [];
-  const hasAddressConflict = formalMatches.length > 0 && informalMatches.length > 0;
+  const hasGreeting =
+    resolvedLang === "de"
+      ? /\b(Sehr geehrte[rn]?|Liebe[r]?|Hallo|Guten Tag|Guten Morgen|Hi)\b/i.test(userText)
+      : /\b(Dear|Hello|Hi|Buongiorno|Gentile|Ciao|Estimado|Hola|Bonjour|Cher|Salut)\b/i.test(userText) || /تحية|مرحبا|عزيزي/.test(userText);
+  const hasClosing =
+    resolvedLang === "de"
+      ? /\b(Mit freundlichen Grüßen|Viele Grüße|Liebe Grüße|Herzliche Grüße|Bis bald|Dein[e]?\b|Ihr[e]?\b)\b/i.test(userText)
+      : /\b(Best regards|Sincerely|Kind regards|Cordiali saluti|A presto|Atentamente|Saludos|Cordialement|Amitiés)\b/i.test(userText) || /تحيات|احترام/.test(userText);
 
   const mistakes = [];
   let correctedText = userText;
 
-  // Rule A: V2 check (Clause begins with adverbial/time expression followed by subject instead of verb)
-  const v2Regex = /\b(Heute|Gestern|Morgen|Am\s+\w+|Leider|Im\s+\w+|Danach|Dann|Zuerst|Später|Außerdem|Deshalb)\s+(ich|du|er|sie|es|wir|ihr)\s+([a-zA-ZäöüÄÖÜß]+)\b/gi;
-  let v2Match;
-  while ((v2Match = v2Regex.exec(userText)) !== null) {
-    const adverb = v2Match[1];
-    const subject = v2Match[2];
-    const verb = v2Match[3];
-    const originalPhrase = `${adverb} ${subject} ${verb}`;
-    const fixedPhrase = `${adverb} ${verb} ${subject}`;
+  if (resolvedLang === "de") {
+    // 4. Formal vs Informal address consistency
+    const formalMatches = userText.match(/\b(Sie|Ihnen|Ihr|Ihre|Ihrem|Ihren|Ihres)\b/g) || [];
+    const informalMatches = userText.match(/\b(du|dir|dich|dein|deine|deinem|deinen|deiner|deines|ihr|euch|euer|eure)\b/gi) || [];
+    if (formalMatches.length > 0 && informalMatches.length > 0) {
+      mistakes.push({
+        type: "grammar",
+        category: "connector",
+        subcategory: "register-consistency",
+        original: `Mixed address: "${formalMatches[0]}" vs "${informalMatches[0]}"`,
+        corrected: formalMatches.length >= informalMatches.length ? "Use formal 'Sie/Ihnen' consistently" : "Use informal 'du/dir' consistently",
+        explanation: "Address register conflict: Avoid mixing formal ('Sie') and informal ('du') pronouns in the same correspondence."
+      });
+    }
 
-    mistakes.push({
-      type: "word order",
-      category: "verb-position",
-      subcategory: "V2",
-      original: originalPhrase,
-      corrected: fixedPhrase,
-      explanation: `Verb-Second (V2) rule: In German, when a sentence starts with an adverbial phrase ('${adverb}'), the finite verb must come in position 2, followed by the subject ('${fixedPhrase}').`
-    });
-    correctedText = correctedText.replace(originalPhrase, fixedPhrase);
-  }
-
-  // Rule B: Subordinate clause verb-end check (e.g. "weil ich habe keine Zeit")
-  const verbEndRegex = /\b(weil|obwohl|dass|wenn|als|während|da|sodass)\s+([^,.!?]+?)\b(bin|bist|ist|sind|seid|war|hat|habe|haben|hatte|wird|werden|kann|können|muss|müssen|will|wollen|möchte|möchten)\b([^,.!?]+)/gi;
-  let verbEndMatch;
-  while ((verbEndMatch = verbEndRegex.exec(userText)) !== null) {
-    const conj = verbEndMatch[1];
-    const middle = verbEndMatch[2].trim();
-    const verb = verbEndMatch[3].trim();
-    const rest = verbEndMatch[4].trim();
-
-    // If there are words after the verb in the same clause, verb was not placed at the end
-    if (rest.length > 0 && !/^(nicht|schon|auch)$/i.test(rest)) {
-      const originalClause = `${conj} ${middle} ${verb} ${rest}`;
-      const fixedClause = `${conj} ${middle} ${rest} ${verb}`;
+    // Rule A: V2 check
+    const v2Regex = /\b(Heute|Gestern|Morgen|Am\s+\w+|Leider|Im\s+\w+|Danach|Dann|Zuerst|Später|Außerdem|Deshalb)\s+(ich|du|er|sie|es|wir|ihr)\s+([a-zA-ZäöüÄÖÜß]+)\b/gi;
+    let v2Match;
+    while ((v2Match = v2Regex.exec(userText)) !== null) {
+      const adverb = v2Match[1];
+      const subject = v2Match[2];
+      const verb = v2Match[3];
+      const originalPhrase = `${adverb} ${subject} ${verb}`;
+      const fixedPhrase = `${adverb} ${verb} ${subject}`;
 
       mistakes.push({
         type: "word order",
         category: "verb-position",
-        subcategory: "verb-end",
-        original: originalClause,
-        corrected: fixedClause,
-        explanation: `Subordinate clause verb-final rule: In clauses introduced by '${conj}', the conjugated verb ('${verb}') must move to the very end of the clause.`
+        subcategory: "V2",
+        original: originalPhrase,
+        corrected: fixedPhrase,
+        explanation: `Verb-Second (V2) rule: In German, when a sentence starts with an adverbial phrase ('${adverb}'), the finite verb must come in position 2, followed by the subject ('${fixedPhrase}').`
       });
-      correctedText = correctedText.replace(originalClause, fixedClause);
+      correctedText = correctedText.replace(originalPhrase, fixedPhrase);
     }
-  }
 
-  // Rule C: Formal vs informal consistency
-  if (hasAddressConflict) {
+    // Rule B: Subordinate clause verb-end check
+    const verbEndRegex = /\b(weil|obwohl|dass|wenn|als|während|da|sodass)\s+([^,.!?]+?)\b(bin|bist|ist|sind|seid|war|hat|habe|haben|hatte|wird|werden|kann|können|muss|müssen|will|wollen|möchte|möchten)\b([^,.!?]+)/gi;
+    let verbEndMatch;
+    while ((verbEndMatch = verbEndRegex.exec(userText)) !== null) {
+      const conj = verbEndMatch[1];
+      const middle = verbEndMatch[2].trim();
+      const verb = verbEndMatch[3].trim();
+      const rest = verbEndMatch[4].trim();
+
+      if (rest.length > 0 && !/^(nicht|schon|auch)$/i.test(rest)) {
+        const originalClause = `${conj} ${middle} ${verb} ${rest}`;
+        const fixedClause = `${conj} ${middle} ${rest} ${verb}`;
+
+        mistakes.push({
+          type: "word order",
+          category: "verb-position",
+          subcategory: "verb-end",
+          original: originalClause,
+          corrected: fixedClause,
+          explanation: `Subordinate clause verb-final rule: In clauses introduced by '${conj}', the conjugated verb ('${verb}') must move to the very end of the clause.`
+        });
+        correctedText = correctedText.replace(originalClause, fixedClause);
+      }
+    }
+
+    // Rule D: Common noun capitalization
+    const commonNouns = [
+      "haus", "wohnung", "hund", "katze", "tisch", "kaffee", "urlaub", "arbeit", "zeit", "freund", "mutter", "vater", "auto", "buch", "brief", "tag", "party", "miete", "termin", "problem"
+    ];
+    commonNouns.forEach((noun) => {
+      const reg = new RegExp(`\\b${noun}\\b`, "g");
+      if (reg.test(userText)) {
+        const cap = noun.charAt(0).toUpperCase() + noun.slice(1);
+        mistakes.push({
+          type: "spelling",
+          category: "spelling",
+          subcategory: "capitalization",
+          original: noun,
+          corrected: cap,
+          explanation: `All German nouns must be capitalized: '${cap}'.`
+        });
+        correctedText = correctedText.replace(reg, cap);
+      }
+    });
+
+    // Rule E: Common accusative masculine article mistakes
+    const accErrors = [
+      { wrong: "ein Kaffee", right: "einen Kaffee" },
+      { wrong: "ein Hund", right: "einen Hund" },
+      { wrong: "ein Tisch", right: "einen Tisch" },
+      { wrong: "ein Urlaub", right: "einen Urlaub" },
+      { wrong: "ein Termin", right: "einen Termin" }
+    ];
+    accErrors.forEach(({ wrong, right }) => {
+      if (userText.includes(wrong)) {
+        mistakes.push({
+          type: "grammar",
+          category: "case",
+          subcategory: "akkusativ",
+          original: wrong,
+          corrected: right,
+          explanation: "Masculine nouns require the accusative indefinite article 'einen' when used as direct objects."
+        });
+        correctedText = correctedText.replace(new RegExp(wrong, "g"), right);
+      }
+    });
+  } else if (resolvedLang !== "ar" && /^[a-z]/.test(userText.trim())) {
+    const firstWord = userText.trim().split(/\s+/)[0];
     mistakes.push({
-      type: "grammar",
-      category: "connector",
-      subcategory: "register-consistency",
-      original: `Mixed address: "${formalMatches[0]}" vs "${informalMatches[0]}"`,
-      corrected: formalMatches.length >= informalMatches.length ? "Use formal 'Sie/Ihnen' consistently" : "Use informal 'du/dir' consistently",
-      explanation: "Address register conflict: Avoid mixing formal ('Sie') and informal ('du') pronouns in the same correspondence."
+      type: "spelling",
+      category: "spelling",
+      subcategory: "capitalization",
+      original: firstWord,
+      corrected: firstWord.charAt(0).toUpperCase() + firstWord.slice(1),
+      explanation: `Begin sentences with a capital letter in ${targetLanguage}.`
     });
   }
-
-  // Rule D: Common noun capitalization
-  const commonNouns = [
-    "haus", "wohnung", "hund", "katze", "tisch", "kaffee", "urlaub", "arbeit", "zeit", "freund", "mutter", "vater", "auto", "buch", "brief", "tag", "party", "miete", "termin", "problem"
-  ];
-  commonNouns.forEach((noun) => {
-    const reg = new RegExp(`\\b${noun}\\b`, "g");
-    if (reg.test(userText)) {
-      const cap = noun.charAt(0).toUpperCase() + noun.slice(1);
-      mistakes.push({
-        type: "spelling",
-        category: "spelling",
-        subcategory: "capitalization",
-        original: noun,
-        corrected: cap,
-        explanation: `All German nouns must be capitalized: '${cap}'.`
-      });
-      correctedText = correctedText.replace(reg, cap);
-    }
-  });
-
-  // Rule E: Common accusative masculine article mistakes
-  const accErrors = [
-    { wrong: "ein Kaffee", right: "einen Kaffee" },
-    { wrong: "ein Hund", right: "einen Hund" },
-    { wrong: "ein Tisch", right: "einen Tisch" },
-    { wrong: "ein Urlaub", right: "einen Urlaub" },
-    { wrong: "ein Termin", right: "einen Termin" }
-  ];
-  accErrors.forEach(({ wrong, right }) => {
-    if (userText.includes(wrong)) {
-      mistakes.push({
-        type: "grammar",
-        category: "case",
-        subcategory: "akkusativ",
-        original: wrong,
-        corrected: right,
-        explanation: "Masculine nouns require the accusative indefinite article 'einen' when used as direct objects."
-      });
-      correctedText = correctedText.replace(new RegExp(wrong, "g"), right);
-    }
-  });
 
   // 5. Evaluate Task Points (Leitpunkte)
   const taskPoints = (requiredPoints && requiredPoints.length > 0 ? requiredPoints : [
@@ -693,14 +734,6 @@ export function generateOfflineWritingEvaluation({
     }
   };
 
-  const langKeyMap = {
-    english: "en", en: "en",
-    spanish: "es", espagnol: "es", español: "es", es: "es",
-    french: "fr", français: "fr", fr: "fr",
-    italian: "it", italien: "it", italiano: "it", it: "it",
-    arabic: "ar", arabe: "ar", "العربية": "ar", ar: "ar"
-  };
-  const resolvedLang = langKeyMap[(targetLanguage || "de").toLowerCase().trim()] || "de";
   const langModels = MODEL_ANSWERS_BY_LANGUAGE[resolvedLang];
   const modelAns =
     (langModels && (langModels[higherLevel] || langModels.A2 || Object.values(langModels)[0])) ||
@@ -717,8 +750,8 @@ export function generateOfflineWritingEvaluation({
     rubricInstitution,
     rubricMaxPoints: rubric.maxPoints,
     feedback: wordShortfall
-      ? `Offline Basic Check: Your submission contains ${wordCount} words (minimum target: ${minWords}). Check the V2 verb position, connector usage, and ensure all prompt bullet points are thoroughly answered.`
-      : `Offline Basic Check: Good effort! You met the minimum word count (${wordCount} words) and utilized ${detectedConnectors.length} connectors. Review the highlighted corrections below.`,
+      ? `Offline Basic Check: Your ${targetLanguage} submission contains ${wordCount} words (minimum target: ${minWords}). Add connectors and ensure all required points are covered.`
+      : `Offline Basic Check: Solid ${targetLanguage} draft! You met the minimum word count (${wordCount} words) and used ${detectedConnectors.length} connectors.`,
     correctedText,
     mistakes,
     modelAnswer: {

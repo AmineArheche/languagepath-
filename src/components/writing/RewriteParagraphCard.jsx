@@ -3,12 +3,27 @@ import confetti from "canvas-confetti";
 import { PenTool, CheckCircle2, RotateCcw, Sparkles, AlertCircle } from "lucide-react";
 import { Button } from "../common/Button";
 import { playSound } from "../../utils/soundEffects";
+import { useProgress } from "../../context/ProgressContext";
+
+const CONNECTORS_BY_LANG = {
+  de: ["weil", "obwohl", "dass", "wenn", "deshalb", "trotzdem", "denn", "aber", "und"],
+  en: ["because", "although", "however", "therefore", "moreover", "while", "since", "yet", "and", "but"],
+  it: ["perché", "anche se", "tuttavia", "quindi", "inoltre", "mentre", "però", "ma", "e"],
+  es: ["porque", "aunque", "sin embargo", "por lo tanto", "además", "mientras", "pero", "y"],
+  fr: ["parce que", "bien que", "cependant", "donc", "de plus", "pendant que", "mais", "et"],
+  ar: ["لأن", "مع أن", "لكن", "لذلك", "بالإضافة", "بينما", "و"]
+};
 
 /**
  * Interactive "Rewrite one paragraph yourself" coaching component.
- * Encourages active recall and deliberate practice instead of passive reading.
+ * Encourages active recall and deliberate practice tailored to active target language.
  */
 export function RewriteParagraphCard({ originalText = "", level = "A1" }) {
+  const { activeTargetLanguage, activeCurriculum } = useProgress?.() || {};
+  const langCode = activeTargetLanguage || "de";
+  const langName = activeCurriculum?.languageName || "Target Language";
+  const isGerman = langCode === "de";
+
   const [rewriteText, setRewriteText] = useState("");
   const [feedback, setFeedback] = useState(null);
 
@@ -22,33 +37,51 @@ export function RewriteParagraphCard({ originalText = "", level = "A1" }) {
     const issues = [];
     const praises = [];
 
-    // 1. Check noun capitalization
-    const commonNouns = ["haus", "wohnung", "hund", "katze", "tisch", "kaffee", "urlaub", "arbeit", "zeit", "freund", "party", "miete", "brief"];
-    const foundUncapped = commonNouns.filter((n) => new RegExp(`\\b${n}\\b`).test(trimmed));
-    if (foundUncapped.length > 0) {
-      issues.push(`Capitalize nouns: '${foundUncapped.join(", ")}' should be written with a capital letter.`);
+    if (isGerman) {
+      // 1. Check German noun capitalization
+      const commonNouns = ["haus", "wohnung", "hund", "katze", "tisch", "kaffee", "urlaub", "arbeit", "zeit", "freund", "party", "miete", "brief"];
+      const foundUncapped = commonNouns.filter((n) => new RegExp(`\\b${n}\\b`).test(trimmed));
+      if (foundUncapped.length > 0) {
+        issues.push(`Capitalize nouns: '${foundUncapped.join(", ")}' should be written with a capital letter.`);
+      } else {
+        praises.push("Nouns are properly capitalized.");
+      }
+
+      // 2. Check V2 position
+      const v2Mistake = /(?:^|[.!?]\s+)(Heute|Gestern|Morgen|Am\s+\w+|Leider|Im\s+\w+|Danach|Dann)\s+(ich|du|er|sie|es|wir|ihr)\s+([a-zA-ZäöüÄÖÜß]+)/i.test(trimmed);
+      if (v2Mistake) {
+        issues.push("Remember the Verb-Second (V2) rule: The verb must come immediately after the time word or adverb (e.g. 'Heute gehe ich' not 'Heute ich gehe').");
+      } else {
+        praises.push("Sentence structure respects German verb position.");
+      }
+
+      // 4. Accusative masculine check
+      if (/\bein (Kaffee|Hund|Tisch|Urlaub|Termin)\b/.test(trimmed)) {
+        issues.push("Masculine direct objects require accusative: use 'einen' instead of 'ein'.");
+      }
     } else {
-      praises.push("Nouns are properly capitalized.");
+      // Sentence capitalization & punctuation check for LTR Latin scripts
+      if (langCode !== "ar" && /^[a-z]/.test(trimmed)) {
+        issues.push("Remember to start your sentence with a capital letter.");
+      } else {
+        praises.push(`Good ${langName} opening structure and flow.`);
+      }
+
+      if (!/[.!?؟]$/.test(trimmed)) {
+        issues.push("Remember to conclude your sentence with proper punctuation (. ! ?).");
+      } else {
+        praises.push("Clean punctuation and sentence boundaries.");
+      }
     }
 
-    // 2. Check V2 position
-    const v2Mistake = /(?:^|[.!?]\s+)(Heute|Gestern|Morgen|Am\s+\w+|Leider|Im\s+\w+|Danach|Dann)\s+(ich|du|er|sie|es|wir|ihr)\s+([a-zA-ZäöüÄÖÜß]+)/i.test(trimmed);
-    if (v2Mistake) {
-      issues.push("Remember the Verb-Second (V2) rule: The verb must come immediately after the time word or adverb (e.g. 'Heute gehe ich' not 'Heute ich gehe').");
-    } else {
-      praises.push("Sentence structure respects German verb position.");
-    }
-
-    // 3. Check connectors
-    const connectors = ["weil", "obwohl", "dass", "wenn", "deshalb", "trotzdem", "denn", "aber", "und"];
-    const usedConnectors = connectors.filter((c) => new RegExp(`\\b${c}\\b`, "i").test(trimmed));
+    // Connector check per language
+    const connectors = CONNECTORS_BY_LANG[langCode] || CONNECTORS_BY_LANG.en;
+    const usedConnectors = connectors.filter((c) => {
+      if (langCode === "ar") return trimmed.includes(c);
+      return new RegExp(`\\b${c}\\b`, "i").test(trimmed);
+    });
     if (usedConnectors.length > 0) {
       praises.push(`Great connector usage: ${usedConnectors.join(", ")}.`);
-    }
-
-    // 4. Accusative masculine check
-    if (/\bein (Kaffee|Hund|Tisch|Urlaub|Termin)\b/.test(trimmed)) {
-      issues.push("Masculine direct objects require accusative: use 'einen' instead of 'ein'.");
     }
 
     const isFlawless = issues.length === 0 && wordCount >= 8;
@@ -58,8 +91,8 @@ export function RewriteParagraphCard({ originalText = "", level = "A1" }) {
       confetti({ particleCount: 60, spread: 55, origin: { y: 0.8 } });
       setFeedback({
         type: "success",
-        title: "Ausgezeichnet! Excellent Revision!",
-        message: "You successfully applied the corrections. Your revised German is natural, grammatically sound, and demonstrates active mastery.",
+        title: "Excellent Revision!",
+        message: `You successfully applied the corrections. Your revised ${langName} paragraph is natural and demonstrates active mastery.`,
         praises
       });
     } else {
@@ -110,7 +143,7 @@ export function RewriteParagraphCard({ originalText = "", level = "A1" }) {
       </div>
 
       <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-        Active learning beats passive reading. Choose one problematic sentence or paragraph from your text and rewrite it from memory, incorporating the V2 verb position, connector links, and case endings.
+        Active learning beats passive reading. Choose one sentence or paragraph from your {langName} text and rewrite it from memory using strong connectors and accurate structure.
       </p>
 
       {/* Editor Form */}
