@@ -54,8 +54,39 @@ export function WritingPage() {
 
   const activeRubric = getRubric(rubricInstitution, level);
 
-  // Past submissions history
-  const [history, setHistory] = useLocalStorage("deutschpath_writing_history_v1", []);
+  const RUBRICS_BY_LANG = {
+    de: [
+      { id: "goethe", label: "Goethe" },
+      { id: "telc", label: "telc" },
+      { id: "osd", label: "ÖSD" },
+      { id: "dtz", label: "DTZ" },
+      { id: "testdaf", label: "TestDaF" }
+    ],
+    it: [
+      { id: "goethe", label: "CELI" },
+      { id: "telc", label: "CILS" }
+    ],
+    es: [
+      { id: "goethe", label: "DELE" },
+      { id: "telc", label: "SIELE" }
+    ],
+    fr: [
+      { id: "goethe", label: "DELF" },
+      { id: "telc", label: "DALF" }
+    ],
+    en: [
+      { id: "goethe", label: "IELTS" },
+      { id: "telc", label: "TOEFL" }
+    ],
+    ar: [{ id: "goethe", label: "CIMA" }]
+  };
+  const visibleRubrics = RUBRICS_BY_LANG[activeTargetLanguage] || RUBRICS_BY_LANG.de;
+
+  // Past submissions history isolated per language
+  const historyKey = activeTargetLanguage && activeTargetLanguage !== "de"
+    ? `deutschpath_writing_history_${activeTargetLanguage}_v1`
+    : "deutschpath_writing_history_v1";
+  const [history, setHistory] = useLocalStorage(historyKey, []);
 
   const [activeTab, setActiveTab] = useState("write"); // "write" | "history"
 
@@ -461,15 +492,9 @@ export function WritingPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-1">
-                  {[
-                    { id: "goethe", label: "Goethe" },
-                    { id: "telc", label: "telc" },
-                    { id: "osd", label: "ÖSD" },
-                    { id: "dtz", label: "DTZ" },
-                    { id: "testdaf", label: "TestDaF" }
-                  ].map((r) => (
+                  {visibleRubrics.map((r) => (
                     <button
-                      key={r.id}
+                      key={r.id + r.label}
                       type="button"
                       onClick={() => setRubricInstitution(r.id)}
                       className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${

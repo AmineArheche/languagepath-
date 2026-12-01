@@ -39,16 +39,19 @@ export function WordInspectorModal({
   const isAlreadyInDeck =
     isAdded ||
     allFlashcards.some(
-      (c) => c.german?.toLowerCase() === rawWord?.toLowerCase()
+      (c) => (c.word || c.german)?.toLowerCase() === rawWord?.toLowerCase()
     );
 
   const handleAddFlashcard = () => {
     addCustomFlashcard({
       german: rawWord,
+      word: rawWord,
       article: wordData.article || null,
       english: wordData.english || "Word from reading",
+      translation: wordData.english || "Word from reading",
       plural: wordData.plural || "-",
-      exampleDe: wordData.sentence || `Beispiel: ${rawWord}`,
+      exampleDe: wordData.sentence || `Example: ${rawWord}`,
+      example: wordData.sentence || `Example: ${rawWord}`,
       exampleEn: "",
       level: readingLevel,
       unit: `Reading: ${readingTitle}`,
@@ -59,14 +62,17 @@ export function WordInspectorModal({
     playSound.correct();
   };
 
-  const genderLabel =
-    wordData.article === "der"
-      ? "Maskulin (der)"
-      : wordData.article === "die"
-      ? "Feminin (die)"
-      : wordData.article === "das"
-      ? "Neutral (das)"
-      : null;
+  const articleLabelMap = {
+    der: "Maskulin (der)",
+    die: "Feminin (die)",
+    das: "Neutral (das)",
+    il: "Maschile (il)",
+    lo: "Maschile (lo)",
+    la: "Femminile (la)",
+    el: "Masculino (el)",
+    le: "Masculin (le)"
+  };
+  const genderLabel = wordData.article ? (articleLabelMap[wordData.article] || wordData.article) : null;
 
   return (
     <Modal
@@ -85,7 +91,7 @@ export function WordInspectorModal({
               </Badge>
             ) : (
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                Wort
+                Word
               </span>
             )}
             <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 uppercase">

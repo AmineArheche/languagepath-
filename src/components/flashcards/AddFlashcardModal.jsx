@@ -3,8 +3,47 @@ import { Plus, Sparkles, Check, AlertCircle } from "lucide-react";
 import { Modal } from "../common/Modal";
 import { Button } from "../common/Button";
 import { playSound } from "../../utils/soundEffects";
+import { useProgress } from "../../context/ProgressContext";
 
 export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
+  const { activeTargetLanguage, activeCurriculum } = useProgress();
+  const langName = activeCurriculum?.languageName || "Language";
+  const articleChoicesByLang = {
+    de: [
+      { val: "", label: "No Article", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "der", label: "der", color: "bg-blue-600 text-white" },
+      { val: "die", label: "die", color: "bg-rose-600 text-white" },
+      { val: "das", label: "das", color: "bg-emerald-600 text-white" }
+    ],
+    it: [
+      { val: "", label: "No Article", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "il", label: "il", color: "bg-blue-600 text-white" },
+      { val: "la", label: "la", color: "bg-rose-600 text-white" },
+      { val: "lo", label: "lo", color: "bg-amber-600 text-white" }
+    ],
+    es: [
+      { val: "", label: "No Article", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "el", label: "el", color: "bg-blue-600 text-white" },
+      { val: "la", label: "la", color: "bg-rose-600 text-white" }
+    ],
+    fr: [
+      { val: "", label: "No Article", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "le", label: "le", color: "bg-blue-600 text-white" },
+      { val: "la", label: "la", color: "bg-rose-600 text-white" },
+      { val: "l'", label: "l'", color: "bg-indigo-600 text-white" }
+    ],
+    en: [
+      { val: "", label: "No Article", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "a", label: "a", color: "bg-indigo-600 text-white" },
+      { val: "an", label: "an", color: "bg-violet-600 text-white" },
+      { val: "the", label: "the", color: "bg-amber-600 text-white" }
+    ],
+    ar: [
+      { val: "", label: "بدون أداة", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+      { val: "الـ", label: "الـ", color: "bg-emerald-600 text-white" }
+    ]
+  };
+  const articleChoices = articleChoicesByLang[activeTargetLanguage] || articleChoicesByLang.de;
   const [formData, setFormData] = useState({
     german: "",
     article: "",
@@ -67,20 +106,15 @@ export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
           </div>
         )}
 
-        {/* German Word & Article */}
+        {/* Word & Article */}
         <div>
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-            Article & German Word *
+            Article &amp; {langName} Word *
           </label>
 
           {/* Article Pill Selector (Color coded!) */}
           <div className="flex gap-2 mb-2">
-            {[
-              { val: "", label: "None / Not a Noun", color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
-              { val: "der", label: "der (Masculine)", color: "bg-blue-600 text-white" },
-              { val: "die", label: "die (Feminine)", color: "bg-rose-600 text-white" },
-              { val: "das", label: "das (Neuter)", color: "bg-emerald-600 text-white" }
-            ].map((art) => (
+            {articleChoices.map((art) => (
               <button
                 key={art.val}
                 type="button"
@@ -91,7 +125,7 @@ export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
                     : "bg-slate-100 dark:bg-slate-800/60 text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                {art.val ? art.val : "No Article"}
+                {art.label}
               </button>
             ))}
           </div>
@@ -101,7 +135,7 @@ export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
             required
             value={formData.german}
             onChange={(e) => handleChange("german", e.target.value)}
-            placeholder="e.g. Apfel, Wohnung, Buch"
+            placeholder={`Enter word in ${langName}...`}
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
         </div>

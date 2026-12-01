@@ -66,8 +66,22 @@ export function SettingsPage() {
     importData,
     getCardStats,
     setDailyGoalMinutes,
-    getWordsLearnedCount
+    getWordsLearnedCount,
+    activeTargetLanguage,
+    activeCurriculum
   } = useProgress();
+
+  const bcpSpeechMap = { de: "de-DE", en: "en-US", es: "es-ES", fr: "fr-FR", it: "it-IT", ar: "ar-SA" };
+  const speechCode = bcpSpeechMap[activeTargetLanguage] || "de-DE";
+  const activeLangLabel = activeCurriculum?.languageName || "German";
+  const sampleTestSentenceMap = {
+    de: "Hallo! Herzlich willkommen bei LanguagePath. Alles funktioniert wunderbar.",
+    it: "Ciao! Benvenuto su LanguagePath. La sintesi vocale funziona perfettamente.",
+    es: "¡Hola! Bienvenido a LanguagePath. Todo funciona perfectamente.",
+    fr: "Bonjour ! Bienvenue sur LanguagePath. La synthèse vocale fonctionne parfaitement.",
+    en: "Hello! Welcome to LanguagePath. Text-to-speech playback is working clearly.",
+    ar: "مرحباً! أهلاً بكم في LanguagePath. الصوت يعمل بشكل ممتاز."
+  };
 
   const { isDark, toggleTheme } = useTheme();
   const {
@@ -80,7 +94,7 @@ export function SettingsPage() {
     germanVoice,
     hasGermanVoice,
     voiceSetupGuide
-  } = useSpeech({ lang: "de-DE", rate: 0.95 });
+  } = useSpeech({ lang: speechCode, rate: 0.95 });
 
   // Gemini API Key from localStorage
   const [apiKey, setApiKey] = useLocalStorage("deutschpath_gemini_api_key", "");
@@ -714,7 +728,7 @@ export function SettingsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>German Speech & Audio (de-DE)</span>
+                <span>{activeLangLabel} Speech &amp; Audio ({speechCode})</span>
                 {activeSource && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 animate-pulse">
                     Playing: {activeSource.toUpperCase()}
@@ -731,7 +745,7 @@ export function SettingsPage() {
                 variant="secondary"
                 size="sm"
                 onClick={() =>
-                  speak("Hallo! Herzlich willkommen bei LanguagePath. Alles funktioniert wunderbar.")
+                  speak(sampleTestSentenceMap[activeTargetLanguage] || sampleTestSentenceMap.de)
                 }
                 className={isSpeaking && activeSource === "tts" ? "animate-pulse" : ""}
               >
@@ -742,9 +756,14 @@ export function SettingsPage() {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => playAudio({ id: "card-1", text: "der Tisch" })}
+                onClick={() =>
+                  playAudio({
+                    id: "card-1",
+                    text: activeTargetLanguage === "it" ? "il caffè" : activeTargetLanguage === "es" ? "el café" : activeTargetLanguage === "fr" ? "le café" : "der Tisch"
+                  })
+                }
                 className={isSpeaking && activeSource === "audio" ? "animate-pulse" : ""}
-                title="Plays pre-recorded card-1.mp3 audio asset or falls back to TTS"
+                title="Plays pre-recorded audio asset or falls back to TTS"
               >
                 <Sparkles className="w-4 h-4 mr-1.5 text-indigo-500" />
                 Test Audio Asset

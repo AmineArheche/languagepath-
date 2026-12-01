@@ -57,6 +57,20 @@ export function DictionaryPage() {
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [selectedGender, setSelectedGender] = useState("all");
 
+  React.useEffect(() => {
+    setSelectedGender("all");
+  }, [activeTargetLanguage]);
+
+  const articleOptionsByLang = {
+    de: ["all", "der", "die", "das"],
+    it: ["all", "il", "lo", "la", "l'"],
+    es: ["all", "el", "la"],
+    fr: ["all", "le", "la", "l'"],
+    en: ["all", "a", "an", "the"],
+    ar: ["all", "الـ"]
+  };
+  const articleFilterOptions = articleOptionsByLang[activeTargetLanguage] || articleOptionsByLang.de;
+
   const filteredWords = useMemo(() => {
     return combinedWords.filter((w) => {
       const q = searchQuery.toLowerCase().trim();
@@ -123,20 +137,20 @@ export function DictionaryPage() {
             ))}
           </div>
 
-          {/* Gender Filter */}
+          {/* Article / Gender Filter */}
           <div className="flex items-center gap-1.5 overflow-x-auto">
-            <span className="text-xs font-bold text-slate-400 mr-1">Gender:</span>
-            {["all", "der", "die", "das"].map((g) => (
+            <span className="text-xs font-bold text-slate-400 mr-1">Article / Gender:</span>
+            {articleFilterOptions.map((g) => (
               <button
                 key={g}
                 onClick={() => setSelectedGender(g)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
                   selectedGender === g
-                    ? g === "der"
+                    ? ["der", "el", "le", "il"].includes(g)
                       ? "bg-blue-600 text-white"
-                      : g === "die"
+                      : ["die", "la"].includes(g)
                       ? "bg-rose-600 text-white"
-                      : g === "das"
+                      : ["das", "lo", "الـ"].includes(g)
                       ? "bg-emerald-600 text-white"
                       : "bg-amber-500 text-white"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"

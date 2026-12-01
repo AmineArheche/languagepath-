@@ -125,10 +125,10 @@ export function WeakSpotsView({ onStartDrill }) {
                   {spot.sampleMistake && (
                     <div className="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs space-y-1">
                       <div className="text-rose-600 dark:text-rose-400">
-                        <span className="font-bold">Dein Fehler:</span> "{spot.sampleMistake}"
+                        <span className="font-bold">Your Answer:</span> "{spot.sampleMistake}"
                       </div>
                       <div className="text-emerald-600 dark:text-emerald-400">
-                        <span className="font-bold">Richtig:</span> "{spot.sampleCorrect}"
+                        <span className="font-bold">Correct:</span> "{spot.sampleCorrect}"
                       </div>
                     </div>
                   )}

@@ -126,16 +126,19 @@ export const DRILL_CONFIG_BY_LANGUAGE = {
     sidebarLabel: "il / la / lo",
     sidebarDesc: "Articoli & Genere Rapido",
     bannerTitle: "Allenatore di Articoli Determinativi Italiani",
-    bannerSubtitle: "Sviluppa riflessi immediati sugli articoli maschili e femminili.",
-    options: ["il", "la"],
+    bannerSubtitle: "Sviluppa riflessi immediati sugli articoli maschili e femminili (il, la, lo).",
+    options: ["il", "la", "lo"],
     colors: {
       il: "bg-blue-600 hover:bg-blue-500 text-white",
-      la: "bg-rose-600 hover:bg-rose-500 text-white"
+      la: "bg-rose-600 hover:bg-rose-500 text-white",
+      lo: "bg-amber-600 hover:bg-amber-500 text-white"
     },
     items: [
       { word: "casa", answer: "la", rule: "Terminazione in -a -> femminile.", translation: "maison" },
       { word: "libro", answer: "il", rule: "Terminazione in -o -> maschile singolare.", translation: "livre" },
+      { word: "studente", answer: "lo", rule: "Davanti a s + consonante (s impura) -> 'lo'.", translation: "étudiant" },
       { word: "tavolo", answer: "il", rule: "Sostantivo maschile regolare.", translation: "table" },
+      { word: "zaino", answer: "lo", rule: "Davanti a 'z-' iniziale si usa sempre 'lo'.", translation: "sac à dos" },
       { word: "città", answer: "la", rule: "Sostantivo femminile indeclinabile.", translation: "ville" }
     ]
   }

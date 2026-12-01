@@ -46,13 +46,68 @@ const LEVEL_DESCRIPTIONS = {
   B2: "Academic or professional speech & complex debate (25 Pkt)"
 };
 
-const INSTITUTIONS = [
-  { id: "goethe", name: "Goethe-Institut", label: "Goethe-Zertifikat" },
-  { id: "telc", name: "telc Deutsch", label: "telc Certificate" },
-  { id: "osd", name: "ÖSD", label: "Österreichisches Sprachdiplom" },
-  { id: "dtz", name: "DTZ", label: "Deutsch-Test für Zuwanderer" },
-  { id: "testdaf", name: "TestDaF", label: "Test Deutsch als Fremdsprache" }
-];
+const INSTITUTIONS_BY_LANG = {
+  de: [
+    { id: "goethe", name: "Goethe-Institut", label: "Goethe-Zertifikat" },
+    { id: "telc", name: "telc Deutsch", label: "telc Certificate" },
+    { id: "osd", name: "ÖSD", label: "Österreichisches Sprachdiplom" },
+    { id: "dtz", name: "DTZ", label: "Deutsch-Test für Zuwanderer" },
+    { id: "testdaf", name: "TestDaF", label: "Test Deutsch als Fremdsprache" }
+  ],
+  it: [
+    { id: "goethe", name: "CELI (Perugia)", label: "Certificazione CELI" },
+    { id: "telc", name: "CILS (Siena)", label: "Certificazione CILS" }
+  ],
+  es: [
+    { id: "goethe", name: "Instituto Cervantes DELE", label: "DELE Oficial" },
+    { id: "telc", name: "SIELE Global", label: "Examen SIELE" }
+  ],
+  fr: [
+    { id: "goethe", name: "France Éducation DELF", label: "DELF / DALF" },
+    { id: "telc", name: "TCF Officiel", label: "Test TCF" }
+  ],
+  en: [
+    { id: "goethe", name: "IELTS Speaking", label: "IELTS Academic" },
+    { id: "telc", name: "TOEFL iBT Speaking", label: "ETS TOEFL" }
+  ],
+  ar: [
+    { id: "goethe", name: "CIMA (IMA)", label: "Certificat CIMA" }
+  ]
+};
+const INSTITUTIONS = INSTITUTIONS_BY_LANG.de;
+
+const CUSTOM_SPEAKING_DEFAULTS = {
+  de: {
+    title: "Mein Lieblingsthema",
+    prompt: "Bitte sprechen Sie 2 Minuten frei über Ihr Thema.",
+    guidelines: "Einleitung\nHauptargumente\nEigenes Fazit"
+  },
+  it: {
+    title: "Il mio argomento preferito",
+    prompt: "Parli liberamente per 2 minuti di un tema a Sua scelta.",
+    guidelines: "Introduzione\nArgomenti principali\nConclusione personale"
+  },
+  es: {
+    title: "Mi tema favorito",
+    prompt: "Hable libremente durante 2 minutos sobre su tema elegido.",
+    guidelines: "Introducción\nArgumentos principales\nConclusión"
+  },
+  fr: {
+    title: "Mon sujet favori",
+    prompt: "Exprimez-vous librement pendant 2 minutes sur le sujet choisi.",
+    guidelines: "Introduction\nArguments clés\nConclusion personnelle"
+  },
+  en: {
+    title: "My Favorite Topic",
+    prompt: "Speak freely for 2 minutes about your chosen topic.",
+    guidelines: "Introduction\nKey Points\nPersonal Conclusion"
+  },
+  ar: {
+    title: "موضوعي المفضل",
+    prompt: "تحدث بحرية لمدة دقيقتين حول الموضوع الذي اخترته.",
+    guidelines: "مقدمة\nالأفكار الرئيسية\nخاتمة شخصية"
+  }
+};
 
 const ORAL_REDEMITTEL = {
   A1: [
@@ -184,13 +239,26 @@ export function SpeakingStudioPage({ onNavigate }) {
   const [activeMode, setActiveMode] = useState("simulation");
   const [selectedDrillId, setSelectedDrillId] = useState(null);
 
-  // Custom task state
-  const [customTitle, setCustomTitle] = useState("Mein Lieblingsthema");
-  const [customPrompt, setCustomPrompt] = useState("Bitte sprechen Sie 2 Minuten frei über Ihr Thema.");
-  const [customGuidelineInput, setCustomGuidelineInput] = useState("Einleitung\nHauptargumente\nEigenes Fazit");
+  // Custom task state localized to target language
+  const customDefaults = CUSTOM_SPEAKING_DEFAULTS[activeTargetLanguage] || CUSTOM_SPEAKING_DEFAULTS.en;
+  const [customTitle, setCustomTitle] = useState(customDefaults.title);
+  const [customPrompt, setCustomPrompt] = useState(customDefaults.prompt);
+  const [customGuidelineInput, setCustomGuidelineInput] = useState(customDefaults.guidelines);
 
-  // Speaking history
-  const [speakingHistory, setSpeakingHistory] = useLocalStorage("deutschpath_speaking_history_v1", []);
+  React.useEffect(() => {
+    const d = CUSTOM_SPEAKING_DEFAULTS[activeTargetLanguage] || CUSTOM_SPEAKING_DEFAULTS.en;
+    setCustomTitle(d.title);
+    setCustomPrompt(d.prompt);
+    setCustomGuidelineInput(d.guidelines);
+  }, [activeTargetLanguage]);
+
+  const activeInstitutions = INSTITUTIONS_BY_LANG[activeTargetLanguage] || INSTITUTIONS;
+
+  // Speaking history isolated per language
+  const spkHistoryKey = activeTargetLanguage && activeTargetLanguage !== "de"
+    ? `languagepath_speaking_history_${activeTargetLanguage}_v1`
+    : "deutschpath_speaking_history_v1";
+  const [speakingHistory, setSpeakingHistory] = useLocalStorage(spkHistoryKey, []);
 
   // Compute active rubric
   const rubricDetails = useMemo(() => {
@@ -373,7 +441,7 @@ export function SpeakingStudioPage({ onNavigate }) {
 
         {/* Institution Selector Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {INSTITUTIONS.map((inst) => {
+          {activeInstitutions.map((inst) => {
             const isActive = selectedRubric === inst.id;
             return (
               <button

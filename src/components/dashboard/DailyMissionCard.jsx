@@ -17,7 +17,8 @@ import { useProgress } from "../../context/ProgressContext";
 import { Button } from "../common/Button";
 
 export function DailyMissionCard({ onNavigate }) {
-  const { progress, getDueCards, allFlashcards } = useProgress();
+  const { progress, getDueCards, allFlashcards, activeCurriculum } = useProgress();
+  const missionLang = activeCurriculum?.languageName || "Language";
 
   const todayStr = new Date().toISOString().split("T")[0];
   const dailyGoalMinutes = progress.dailyGoalMinutes || 30;
@@ -87,7 +88,7 @@ export function DailyMissionCard({ onNavigate }) {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-black text-slate-900 dark:text-white text-base">
-                Tägliche Mission (Daily Mission)
+                Daily Mission &bull; {missionLang}
               </h3>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center gap-1">
                 <Clock className="w-3 h-3 text-amber-500" />

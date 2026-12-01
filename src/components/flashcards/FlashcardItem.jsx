@@ -117,6 +117,30 @@ export function FlashcardItem({
       glowColor: "from-blue-500/15 via-transparent to-transparent",
       accentText: "text-blue-700 dark:text-blue-300"
     },
+    il: {
+      tag: "m.",
+      borderFront: "border-blue-400 dark:border-blue-600 shadow-blue-500/10",
+      borderBack: "border-blue-400 dark:border-blue-600",
+      badgeClass: "bg-blue-700 text-white shadow-sm shadow-blue-500/20",
+      glowColor: "from-blue-500/15 via-transparent to-transparent",
+      accentText: "text-blue-700 dark:text-blue-300"
+    },
+    lo: {
+      tag: "m.",
+      borderFront: "border-amber-400 dark:border-amber-600 shadow-amber-500/10",
+      borderBack: "border-amber-400 dark:border-amber-600",
+      badgeClass: "bg-amber-700 text-white shadow-sm shadow-amber-500/20",
+      glowColor: "from-amber-500/15 via-transparent to-transparent",
+      accentText: "text-amber-700 dark:text-amber-300"
+    },
+    "l'": {
+      tag: "art.",
+      borderFront: "border-indigo-400 dark:border-indigo-600 shadow-indigo-500/10",
+      borderBack: "border-indigo-400 dark:border-indigo-600",
+      badgeClass: "bg-indigo-700 text-white shadow-sm shadow-indigo-500/20",
+      glowColor: "from-indigo-500/15 via-transparent to-transparent",
+      accentText: "text-indigo-700 dark:text-indigo-300"
+    },
     the: {
       tag: "def.",
       borderFront: "border-amber-400 dark:border-amber-600 shadow-amber-500/10",
