@@ -231,4 +231,34 @@ describe("Speaking Module - aiSpeakingService & Metrics", () => {
       });
     });
   });
+
+  describe("Multilingual Speaking Metrics & Evaluation", () => {
+    it("should compute fillers and clauses for non-German target languages", () => {
+      const metrics = computeSpeakingMetrics(
+        "Bonjour euh j'aime voyager parce que c'est très intéressant.",
+        10,
+        [],
+        "fr"
+      );
+      expect(metrics.fillers.count).toBe(1);
+      expect(metrics.fillers.words).toContain("euh");
+      expect(metrics.subordinateClausesUsed.count).toBe(1);
+      expect(metrics.verbEndAccuracy.accuracyPercent).toBe(100);
+    });
+
+    it("should produce target-language-aware offline speaking evaluation for non-German languages", () => {
+      const evalRes = generateOfflineSpeakingEvaluation({
+        transcript: "Hola, me llamo Lucia y vivo en Madrid porque trabajo aquí.",
+        level: "A2",
+        taskTitle: "Presentación",
+        rubricInstitution: "goethe",
+        durationSeconds: 12,
+        targetLanguage: "es"
+      });
+
+      const parsed = SpeakingEvaluationSchema.parse(evalRes);
+      expect(parsed.feedback).toContain("Spanish");
+      expect(parsed.pronunciationDisclaimer).toContain("Spanish");
+    });
+  });
 });

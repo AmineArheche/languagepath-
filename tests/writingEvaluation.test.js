@@ -216,5 +216,24 @@ describe("Writing Evaluation - Rubrics, Output Schema, & Offline Engine", () => 
       expect(result.taskPoints).toBeDefined();
       expect(result.criteria).toBeDefined();
     });
+
+    it("should evaluate non-German writing with target-language connectors and without German V2/noun rules", async () => {
+      const result = await evaluateWriting({
+        level: "A2",
+        taskTitle: "Email in Spanish",
+        taskPrompt: "Describe your weekend plans.",
+        requiredPoints: ["Greeting", "Plans", "Closing"],
+        targetWords: "25 - 40 words",
+        userText:
+          "Hola Carlos, este fin de semana voy al parque porque hace buen tiempo. Además, quiero leer un libro y cocinar paella en casa. Un saludo, Ana.",
+        rubricInstitution: "goethe",
+        targetLanguage: "es"
+      });
+
+      expect(result.isOffline).toBe(true);
+      expect(result.modelAnswer.text).not.toContain("Sehr geehrter");
+      expect(result.mistakes.some((m) => m.subcategory === "V2" || m.subcategory === "akkusativ")).toBe(false);
+      expect(result.feedback).toContain("es");
+    });
   });
 });
