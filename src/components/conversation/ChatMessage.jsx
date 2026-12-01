@@ -2,8 +2,22 @@ import React, { useState } from "react";
 import { Languages, HelpCircle, Volume2, User, Bot, Check } from "lucide-react";
 import { AudioButton } from "../common/AudioButton";
 import { CorrectionBox } from "./CorrectionBox";
+import { useProgress } from "../../context/ProgressContext";
+
+const FLAG_MAP = {
+  de: "🇩🇪",
+  en: "🇬🇧",
+  es: "🇪🇸",
+  fr: "🇫🇷",
+  it: "🇮🇹",
+  ar: "🇸🇦"
+};
 
 export function ChatMessage({ message, tutorCharacter = "AI Tutor" }) {
+  const { activeTargetLanguage, activeCurriculum } = useProgress?.() || {};
+  const langCode = activeTargetLanguage || "de";
+  const langName = activeCurriculum?.languageName || "German";
+  const langFlag = FLAG_MAP[langCode] || "🌍";
   const [showTranslation, setShowTranslation] = useState(false);
   const isTutor = message.sender === "tutor";
 
@@ -12,7 +26,7 @@ export function ChatMessage({ message, tutorCharacter = "AI Tutor" }) {
       <div className="flex items-start gap-3 my-4 animate-in fade-in duration-200">
         {/* Tutor Avatar */}
         <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 font-black text-xs">
-          🇩🇪
+          {langFlag}
         </div>
 
         <div className="flex-1 max-w-xl">
@@ -22,7 +36,7 @@ export function ChatMessage({ message, tutorCharacter = "AI Tutor" }) {
               {tutorCharacter}
             </span>
             <span className="text-[10px] font-semibold text-slate-400">
-              German Tutor
+              {langName} Tutor
             </span>
           </div>
 

@@ -37,7 +37,7 @@ export function ContextTutor({ className = "" }) {
     highlightPassageSpans
   } = useExercise();
 
-  const { addCustomFlashcard, allFlashcards, activeCurriculum } = useProgress();
+  const { addCustomFlashcard, allFlashcards, activeCurriculum, activeTargetLanguage } = useProgress();
   const tutorLangName = activeCurriculum?.languageName || "Target Language";
 
   const [isOpen, setIsOpen] = useState(false);
@@ -77,7 +77,10 @@ export function ContextTutor({ className = "" }) {
 
     try {
       const res = await queryContextTutor({
-        context: exerciseContext,
+        context: {
+          ...exerciseContext,
+          targetLanguage: exerciseContext.targetLanguage || activeTargetLanguage || "de"
+        },
         actionType,
         userQuery: queryText
       });

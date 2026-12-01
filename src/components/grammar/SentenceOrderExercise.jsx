@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, Check, Sparkles } from "lucide-react";
 import { Button } from "../common/Button";
+import { useProgress } from "../../context/ProgressContext";
 
 export function SentenceOrderExercise({ exercise, onAnswer, isAnswered }) {
+  const { activeCurriculum } = useProgress?.() || {};
+  const langName = activeCurriculum?.languageName || "Target Language";
   // Available word bank vs ordered sentence
   const [bankWords, setBankWords] = useState([]);
   const [orderedWords, setOrderedWords] = useState([]);
@@ -206,7 +209,7 @@ export function SentenceOrderExercise({ exercise, onAnswer, isAnswered }) {
       {isAnswered && !isCorrect && (
         <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
           <span className="font-bold text-slate-700 dark:text-slate-200">
-            Correct German Order:
+            Correct {langName} Order:
           </span>
           <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-1">
             "{exercise.correctOrder.join(" ")}"

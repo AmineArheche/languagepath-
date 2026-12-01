@@ -4,7 +4,8 @@ import { useProgress } from "../../context/ProgressContext";
 import { Button } from "../common/Button";
 
 export function StudyTimeChart() {
-  const { getRecentStudyDays, recordStudyTime } = useProgress();
+  const { getRecentStudyDays, recordStudyTime, activeCurriculum } = useProgress();
+  const langName = activeCurriculum?.languageName || "Target Language";
   const [daysCount, setDaysCount] = useState(7); // 7 or 14 days
   const [hoveredDay, setHoveredDay] = useState(null);
 
@@ -71,7 +72,7 @@ export function StudyTimeChart() {
             size="sm"
             onClick={() => recordStudyTime(15)}
             className="text-xs text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-            title="Log 15 minutes of offline German practice (podcasts/reading)"
+            title={`Log 15 minutes of offline ${langName} practice (podcasts/reading)`}
           >
             <Plus className="w-3.5 h-3.5 mr-1" />
             +15m

@@ -358,6 +358,62 @@ function generateSimulatedTutorResponse(level, scenario, userMessage, targetLang
     return { tutorReply: rep.tutorReply, translation: rep.translation, correction };
   }
 
+  if (isItalian) {
+    correction.explanation = "Perfetto! La tua frase è grammaticalmente corretta e naturale.";
+    const replies = {
+      cafe: {
+        tutorReply: level === "A1" ? "Con molto piacere! Desidera anche una fetta di torta?" : "Volentieri! Oggi abbiamo una crostata fatta in casa e un caffè speciale. Vuole assaggiarli?",
+        translation: level === "A1" ? "With pleasure! Would you also like a slice of cake?" : "Gladly! Today we have homemade tart and specialty coffee. Would you like to try them?"
+      },
+      interview: {
+        tutorReply: level === "A1" ? "Grazie mille. Quali lingue parla?" : "Molto interessante! Il suo profilo è in linea con il nostro team. Come gestisce le scadenze?",
+        translation: level === "A1" ? "Thank you very much. What languages do you speak?" : "Very interesting! Your profile aligns with our team. How do you manage deadlines?"
+      },
+      doctor: {
+        tutorReply: level === "A1" ? "Dove sente dolore esattamente? Prenda queste compresse." : "Capisco i suoi sintomi. Si riposi per tre giorni e beva molta acqua.",
+        translation: level === "A1" ? "Where does it hurt exactly? Take these tablets." : "I understand your symptoms. Rest for three days and drink plenty of water."
+      },
+      station: {
+        tutorReply: level === "A1" ? "Il prossimo treno parte alle 14:00 dal binario 4." : "Il Frecciarossa parte alle 14:15 dal binario 4. Desidera prenotare un posto finestrino?",
+        translation: level === "A1" ? "The next train departs at 2:00 PM from platform 4." : "The high-speed train departs at 2:15 PM from platform 4. Would you like to reserve a window seat?"
+      },
+      free: {
+        tutorReply: level === "A1" ? "Che bello! Nel fine settimana mi piace passeggiare al parco. E a te?" : "Che interessante! Mi piace molto leggere e viaggiare. Quali sono i tuoi hobby preferiti?",
+        translation: level === "A1" ? "How nice! On the weekend I like walking in the park. And you?" : "How interesting! I really like reading and traveling. What are your favorite hobbies?"
+      }
+    };
+    const rep = replies[scenario?.id] || replies.free;
+    return { tutorReply: rep.tutorReply, translation: rep.translation, correction };
+  }
+
+  if (isArabic) {
+    correction.explanation = "ممتاز! جملتك صحيحة نحوياً وطبيعية.";
+    const replies = {
+      cafe: {
+        tutorReply: level === "A1" ? "بكل سرور! هل ترغب في قطعة حلوى أيضاً؟" : "بكل سرور! لدينا اليوم كعكة منزلية طازجة وقهوة مختصة. هل تود تجربتها؟",
+        translation: level === "A1" ? "With pleasure! Would you also like a piece of cake?" : "With pleasure! Today we have fresh homemade cake and specialty coffee. Would you like to try it?"
+      },
+      interview: {
+        tutorReply: level === "A1" ? "شكراً جزيلاً. ما هي اللغات التي تتحدثها؟" : "ممتاز! خبرتك مثيرة للاهتمام وتناسب فريقنا. كيف تتعامل مع ضغط العمل؟",
+        translation: level === "A1" ? "Thank you very much. What languages do you speak?" : "Excellent! Your experience is interesting and fits our team. How do you handle work pressure?"
+      },
+      doctor: {
+        tutorReply: level === "A1" ? "أين تشعر بالألم بالضبط؟ تناول هذه الأقراص." : "أفهم أعراضك جيداً. ارتح لمدة ثلاثة أيام واشرب الكثير من الماء.",
+        translation: level === "A1" ? "Where do you feel pain exactly? Take these tablets." : "I understand your symptoms well. Rest for three days and drink plenty of water."
+      },
+      station: {
+        tutorReply: level === "A1" ? "القطار القادم يغادر الساعة الثانية ظهراً من الرصيف ٤." : "القطار السريع يغادر في الساعة ١٤:١٥ من الرصيف ٤. هل ترغب في حجز مقعد بجانب النافذة؟",
+        translation: level === "A1" ? "The next train departs at 2:00 PM from platform 4." : "The express train departs at 14:15 from platform 4. Would you like to reserve a window seat?"
+      },
+      free: {
+        tutorReply: level === "A1" ? "هذا رائع! في عطلة نهاية الأسبوع أحب المشي في الحديقة. وماذا عنك؟" : "هذا مثير للاهتمام! أحب القراءة والسفر كثيراً. ما هي هواياتك المفضلة؟",
+        translation: level === "A1" ? "That is great! On the weekend I like walking in the park. How about you?" : "That is interesting! I love reading and traveling a lot. What are your favorite hobbies?"
+      }
+    };
+    const rep = replies[scenario?.id] || replies.free;
+    return { tutorReply: rep.tutorReply, translation: rep.translation, correction };
+  }
+
   // Default German checks & replies
   if (msgLower.includes("ich will") && msgLower.includes("kaffee")) {
     correction = {

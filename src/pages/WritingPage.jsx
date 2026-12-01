@@ -99,17 +99,17 @@ export function WritingPage() {
   const [selectedTaskId, setSelectedTaskId] = useState(currentTasks[0]?.id);
   const selectedTask = currentTasks.find((t) => t.id === selectedTaskId) || currentTasks[0];
 
+  const [userText, setUserText] = useState("");
+  const [isEvaluating, setIsEvaluating] = useState(false);
+  const [evaluationError, setEvaluationError] = useState(null);
+  const [evaluationResult, setEvaluationResult] = useState(null);
+
   useEffect(() => {
     if (currentTasks[0] && !currentTasks.some((t) => t.id === selectedTaskId)) {
       setSelectedTaskId(currentTasks[0].id);
       setEvaluationResult(null);
     }
   }, [activeTargetLanguage, level, currentTasks, selectedTaskId]);
-
-  const [userText, setUserText] = useState("");
-  const [isEvaluating, setIsEvaluating] = useState(false);
-  const [evaluationError, setEvaluationError] = useState(null);
-  const [evaluationResult, setEvaluationResult] = useState(null);
 
   const wordCount = userText.trim() ? userText.trim().split(/\s+/).length : 0;
 
@@ -582,7 +582,7 @@ export function WritingPage() {
                 <Sparkles className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                AI Tutor is Reviewing Your German Writing...
+                AI Tutor is Reviewing Your {langName} Writing...
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                 Analyzing grammar cases, sentence word order, vocabulary accuracy, and generating higher-level model answers.

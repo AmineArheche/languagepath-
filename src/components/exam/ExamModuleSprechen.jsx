@@ -62,7 +62,10 @@ export function ExamModuleSprechen({
   rubricInstitution = "goethe"
 }) {
   const progressContext = useProgress?.();
-  const speechLang = LANG_BCP47[progressContext?.activeTargetLanguage] || "de-DE";
+  const activeLangCode = progressContext?.activeTargetLanguage || "de";
+  const langName = progressContext?.activeCurriculum?.languageName || "German";
+  const isGerman = activeLangCode === "de";
+  const speechLang = LANG_BCP47[activeLangCode] || "de-DE";
   const { speak, stop, isSpeaking } = useSpeech({ lang: speechLang, rate: 0.95 });
   const recordError = progressContext?.recordError;
   const [cloudConsent, setCloudConsent] = useLocalStorage("deutschpath_cloud_audio_consent", false);
@@ -257,7 +260,13 @@ export function ExamModuleSprechen({
         try {
           const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
           if (cloudConsent && geminiApiKey) {
-            const cloudRes = await transcribeAudioWithGemini(audioBlob, geminiApiKey, "gemini-1.5-flash", true);
+            const cloudRes = await transcribeAudioWithGemini(
+              audioBlob,
+              geminiApiKey,
+              "gemini-1.5-flash",
+              true,
+              activeLangCode
+            );
             setTranscript(cloudRes.transcript);
           }
         } catch (err) {
@@ -275,7 +284,8 @@ export function ExamModuleSprechen({
       const computedMetrics = computeSpeakingMetrics(
         finalTranscript,
         duration,
-        speechTimestampsRef.current
+        speechTimestampsRef.current,
+        activeLangCode
       );
       setMetrics(computedMetrics);
 
@@ -283,13 +293,14 @@ export function ExamModuleSprechen({
       const evalRes = await evaluateSpeaking({
         transcript: finalTranscript,
         level,
-        taskTitle: currentPart?.title || "Mündliche Prüfung",
+        taskTitle: currentPart?.title || "Oral Examination",
         promptAudio: currentPart?.promptAudio || "",
         guidelines: currentPart?.guidelines || [],
         rubricInstitution,
         durationSeconds: duration,
         metrics: computedMetrics,
-        apiKey: geminiApiKey
+        apiKey: geminiApiKey,
+        targetLanguage: activeLangCode
       });
 
       setEvaluationResult(evalRes);
@@ -377,17 +388,17 @@ export function ExamModuleSprechen({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20">
-              Mündliche Prüfung &bull; Level {level}
+              {isGerman ? "Mündliche Prüfung" : `${langName} Oral Exam`} &bull; Level {level}
             </span>
             <span className="text-xs font-bold text-rose-100">
               Rubric: {activeRubric.institution} ({activeRubric.maxPoints} Pkt)
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black mt-1">
-            {moduleData?.title || "Sprechen (Speaking Module)"}
+            {moduleData?.title || (isGerman ? "Sprechen (Speaking Module)" : `${langName} Speaking Module`)}
           </h2>
           <p className="text-xs sm:text-sm text-rose-100 max-w-xl leading-relaxed mt-1">
-            Practice realistic German oral exam tasks with audio examiner prompts, speech capture, instant local metrics, and shadowing drills.
+            Practice realistic {langName} oral exam tasks with audio examiner prompts, speech capture, instant local metrics, and shadowing drills.
           </p>
         </div>
 
@@ -514,7 +525,7 @@ export function ExamModuleSprechen({
         <Card className="p-6 text-center space-y-4 border-2 border-amber-400 dark:border-amber-600 animate-in fade-in">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 font-bold text-xs">
             <Clock className="w-3.5 h-3.5 text-amber-600 animate-spin" />
-            <span>Preparation Time (Vorbereitungszeit)</span>
+            <span>{isGerman ? "Preparation Time (Vorbereitungszeit)" : "Preparation Time"}</span>
           </div>
 
           <div className="text-5xl font-black text-slate-900 dark:text-white font-mono">
@@ -542,7 +553,7 @@ export function ExamModuleSprechen({
         <Card className="p-6 text-center space-y-4 border-2 border-rose-500 dark:border-rose-600 animate-pulse">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-200 font-bold text-xs">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping" />
-            <span>Recording Active (Sprechen Sie jetzt auf Deutsch)</span>
+            <span>{isGerman ? "Recording Active (Sprechen Sie jetzt auf Deutsch)" : `Recording Active (Speak in ${langName})`}</span>
           </div>
 
           <div className="text-4xl font-black text-rose-600 dark:text-rose-400 font-mono">
@@ -553,7 +564,7 @@ export function ExamModuleSprechen({
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 min-h-[80px] text-xs sm:text-sm text-slate-800 dark:text-slate-100 text-left leading-relaxed">
             {transcript || (
               <span className="text-slate-400 italic">
-                Listening for spoken German... Speak clearly into your microphone.
+                Listening for spoken {langName}... Speak clearly into your microphone.
               </span>
             )}
           </div>
@@ -577,10 +588,10 @@ export function ExamModuleSprechen({
             <Sparkles className="w-6 h-6" />
           </div>
           <h3 className="font-bold text-slate-900 dark:text-white text-base">
-            Analyzing Spoken German &amp; Local Metrics...
+            Analyzing Spoken {langName} &amp; Local Metrics...
           </h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Computing words per minute, pause gaps, hesitation fillers, subordinate clause verb-end accuracy, and scoring against the {activeRubric.institution} rubric.
+            Computing words per minute, pause gaps, hesitation fillers, clause structure, and scoring against the {activeRubric.institution} rubric.
           </p>
         </Card>
       )}
@@ -594,7 +605,7 @@ export function ExamModuleSprechen({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20">
-                    {activeRubric.institution} &bull; Mündlich {level}
+                    {activeRubric.institution} &bull; {isGerman ? "Mündlich" : "Speaking"} {level}
                   </span>
                   <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-black/20 text-rose-100 flex items-center gap-1">
                     <AlertCircle className="w-3 h-3 text-amber-300" />
@@ -644,7 +655,7 @@ export function ExamModuleSprechen({
           <Card className="p-5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-black uppercase tracking-wider text-slate-400">
-                Transcribed German Speech
+                Transcribed {langName} Speech
               </span>
               <span className="font-bold text-slate-500">
                 {metrics?.wordCount || 0} Words in {metrics?.durationSeconds || 0}s

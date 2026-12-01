@@ -383,7 +383,7 @@ export function SettingsPage() {
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t(
                   "settings.languageDesc",
-                  "Feeds word translations, grammar explanations, tutor replies, and error rationales while German learning content remains authentic German."
+                  "Feeds word translations, grammar explanations, tutor replies, and error rationales while target-language content remains authentic."
                 )}
               </p>
             </div>
@@ -452,14 +452,16 @@ export function SettingsPage() {
           <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
             <span>{t("common.preview", "Live Preview")}:</span>
             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-              {t("common.germanContentNotice", "German learning content remains in authentic German.")}
+              {`${activeLangLabel} learning content remains authentic.`}
             </span>
           </div>
 
           <div className="text-sm">
-            <span className="font-medium text-slate-500 dark:text-slate-400 me-2">German sentence:</span>
+            <span className="font-medium text-slate-500 dark:text-slate-400 me-2">
+              {activeLangLabel} sentence:
+            </span>
             <GermanText className="font-bold text-amber-600 dark:text-amber-400">
-              "Das Buch liegt auf dem Tisch."
+              "{sampleTestSentenceMap[activeTargetLanguage] || "Das Buch liegt auf dem Tisch."}"
             </GermanText>
           </div>
 
@@ -572,7 +574,7 @@ export function SettingsPage() {
                 Google Gemini API Key
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Powers the interactive AI German Tutor and Writing Studio feedback.
+                Powers the interactive AI {activeLangLabel} Tutor and Writing Studio feedback.
               </p>
             </div>
           </div>
@@ -778,7 +780,7 @@ export function SettingsPage() {
                 Selected Voice ({availableVoices.length} detected):
               </span>
               <select
-                aria-label="Select German voice"
+                aria-label={`Select ${activeLangLabel} voice`}
                 value={germanVoice?.name || ""}
                 onChange={(e) => selectVoice(e.target.value)}
                 className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-100 font-medium text-xs focus:ring-2 focus:ring-amber-500"

@@ -468,15 +468,6 @@ export function generateOfflineWritingEvaluation({
   const wordShortfall = wordCount < minWords;
   const wordRatio = Math.min(1.0, wordCount / minWords);
 
-  const langKeyMap = {
-    english: "en", en: "en",
-    spanish: "es", espagnol: "es", español: "es", es: "es",
-    french: "fr", français: "fr", fr: "fr",
-    italian: "it", italien: "it", italiano: "it", it: "it",
-    arabic: "ar", arabe: "ar", "العربية": "ar", ar: "ar"
-  };
-  const resolvedLang = langKeyMap[(targetLanguage || "de").toLowerCase().trim()] || "de";
-
   // 2. Connector detection per language
   const CONNECTORS_MAP = {
     de: ["und", "oder", "aber", "denn", "weil", "da", "dass", "wenn", "obwohl", "trotzdem", "deshalb", "daher", "jedoch", "sondern", "während", "sodass", "damit"],
@@ -625,16 +616,30 @@ export function generateOfflineWritingEvaluation({
   }
 
   // 5. Evaluate Task Points (Leitpunkte)
-  const taskPoints = (requiredPoints && requiredPoints.length > 0 ? requiredPoints : [
-    "Inhaltliche Erfüllung der Schreibabsicht",
-    "Angemessene Textlänge und Wortwahl",
-    "Formale Anrede und Abschluss"
-  ]).map((req) => {
+  const defaultPoints = isGerman
+    ? [
+        "Inhaltliche Erfüllung der Schreibabsicht",
+        "Angemessene Textlänge und Wortwahl",
+        "Formale Anrede und Abschluss"
+      ]
+    : [
+        "Clear fulfillment of the writing prompt",
+        "Appropriate text length and vocabulary",
+        "Opening greeting and closing sign-off"
+      ];
+  const taskPoints = (requiredPoints && requiredPoints.length > 0 ? requiredPoints : defaultPoints).map((req) => {
     const lowerReq = req.toLowerCase();
     let covered = false;
     let evidence = "";
 
-    if (lowerReq.includes("anrede") || lowerReq.includes("gruß") || lowerReq.includes("abschluss")) {
+    if (
+      lowerReq.includes("anrede") ||
+      lowerReq.includes("gruß") ||
+      lowerReq.includes("abschluss") ||
+      lowerReq.includes("greeting") ||
+      lowerReq.includes("saludo") ||
+      lowerReq.includes("salutation")
+    ) {
       covered = hasGreeting || hasClosing;
       evidence = hasGreeting ? "Greeting / closing formula detected in text." : "";
     } else if (wordCount >= minWords * 0.7) {
@@ -653,6 +658,7 @@ export function generateOfflineWritingEvaluation({
   });
 
   // 6. Evaluate Criteria mapped to the active Rubric
+  const sampleConnectorHint = CONNECTORS.slice(3, 6).join("', '") || CONNECTORS.slice(0, 3).join("', '");
   const criteria = rubric.criteria.map((c) => {
     let scoreMultiplier = 0.85;
 
@@ -691,14 +697,16 @@ export function generateOfflineWritingEvaluation({
         ? `Used connectors: ${detectedConnectors.join(", ")}.`
         : "Few or no connective words detected.";
       fix = detectedConnectors.length < 2
-        ? "Add logical connectors such as 'weil', 'obwohl', or 'deshalb' to link sentences smoothly."
+        ? `Add logical connectors such as '${sampleConnectorHint}' to link sentences smoothly.`
         : "Good use of connectors to maintain text flow.";
     } else if (c.id.includes("struktur") || c.id.includes("korrekt")) {
       evidence = mistakes.length > 0
         ? `Identified ${mistakes.length} structural or grammatical issues.`
         : "No major structural errors detected in basic scan.";
       fix = mistakes.length > 0
-        ? "Review verb-second (V2) placement and verb-final position in subordinate clauses."
+        ? isGerman
+          ? "Review verb-second (V2) placement and verb-final position in subordinate clauses."
+          : "Review sentence capitalization, punctuation, and verb agreement."
         : "Continue practicing complex clause structures.";
     }
 

@@ -21,7 +21,9 @@ import { Button } from "../common/Button";
  * Provides a 1-click "Make Cards from My Mistakes" button to feed the SRS queue.
  */
 export function MistakesList({ mistakes = [], level = "A1" }) {
-  const { addCustomFlashcard } = useProgress();
+  const { addCustomFlashcard, activeTargetLanguage, activeCurriculum } = useProgress();
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
+  const langName = activeCurriculum?.languageName || "German";
   const [createdCount, setCreatedCount] = useState(null);
 
   if (!mistakes || mistakes.length === 0) {
@@ -59,13 +61,15 @@ export function MistakesList({ mistakes = [], level = "A1" }) {
 
       addCustomFlashcard({
         german: cleanGerman,
-        article: m.category === "article-gender" ? (m.corrected.match(/^(der|die|das)\b/i)?.[0]?.toLowerCase() || null) : null,
+        article: isGerman && m.category === "article-gender" ? (m.corrected.match(/^(der|die|das)\b/i)?.[0]?.toLowerCase() || null) : null,
         english: `Correction: ${cleanWrong} ➔ ${cleanGerman}`,
         plural: "-",
-        exampleDe: `Fehlerkorrektur (${formatCategoryLabel(m.category || m.type)}): '${cleanWrong}' ist falsch. Richtig: '${cleanGerman}'`,
+        exampleDe: isGerman
+          ? `Fehlerkorrektur (${formatCategoryLabel(m.category || m.type)}): '${cleanWrong}' ist falsch. Richtig: '${cleanGerman}'`
+          : `${langName} Correction (${formatCategoryLabel(m.category || m.type)}): '${cleanWrong}' ➔ '${cleanGerman}'`,
         exampleEn: m.explanation || "Review this writing mistake in context.",
         level,
-        unit: `Schreiben: ${m.category || "Mistake"}`
+        unit: `${isGerman ? "Schreiben" : "Writing"}: ${m.category || "Mistake"}`
       });
       count++;
     });

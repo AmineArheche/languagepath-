@@ -65,7 +65,7 @@ export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formData.german.trim() || !formData.english.trim()) {
-      setError("Please provide both the German word and English meaning.");
+      setError(`Please provide both the ${langName} word and English meaning.`);
       return;
     }
 
@@ -206,13 +206,13 @@ export function AddFlashcardModal({ isOpen, onClose, onAddCard }) {
         <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-              Example Sentence (German)
+              Example Sentence ({langName})
             </label>
             <input
               type="text"
               value={formData.exampleDe}
               onChange={(e) => handleChange("exampleDe", e.target.value)}
-              placeholder="e.g. Ich esse jeden Tag einen Apfel."
+              placeholder={`Write an example sentence in ${langName}...`}
               className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>

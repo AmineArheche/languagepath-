@@ -40,6 +40,12 @@ export function ReadingPage() {
     }
   }, [activeLevel, setSelectedLevel]);
 
+  // Reset active reading passage when switching target language
+  useEffect(() => {
+    setActiveTextId(null);
+    setActiveEvidenceSpan(null);
+  }, [activeTargetLanguage]);
+
   // Filter texts by selected level
   const textsInLevel = useMemo(() => {
     return readingTextsData.filter((t) => t.level === selectedLevel);
@@ -49,7 +55,7 @@ export function ReadingPage() {
   const activeText = useMemo(() => {
     if (!activeTextId) return null;
     return readingTextsData.find((t) => t.id === activeTextId) || null;
-  }, [activeTextId]);
+  }, [activeTextId, readingTextsData]);
 
   // Sync with ExerciseContext for AI ContextTutor
   useEffect(() => {
