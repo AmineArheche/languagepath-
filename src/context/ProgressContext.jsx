@@ -52,6 +52,7 @@ const TARGET_WORDS_BY_LEVEL = {
 const INITIAL_PROGRESS = {
   xp: 0,
   streak: 1,
+  activeLevel: "A1",
   lastActiveDate: new Date().toISOString().split("T")[0],
   completedLessons: [],
   unitProgress: {}, // { [unitId]: number (0 - 100) }
@@ -105,6 +106,9 @@ function getStoredProgressSync(userId, lang) {
           },
           unlockedOverrides: parsed.unlockedOverrides || {},
           unitProgress: parsed.unitProgress || {},
+          activeLevel: ["A1", "A2", "B1", "B2"].includes((parsed.activeLevel || "").toUpperCase())
+            ? parsed.activeLevel.toUpperCase()
+            : "A1",
           completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : []
         };
       }
@@ -817,6 +821,12 @@ export function ProgressProvider({ children }) {
       const index = orderedUnits.findIndex((u) => u.id === unitId);
       if (index <= 0) return true; // First unit is always unlocked
 
+      const unit = orderedUnits[index];
+      const activeLvl = (progress.activeLevel || "A1").toUpperCase();
+      if (unit && unit.unitNumber === 1 && (unit.levelId || "").toUpperCase() === activeLvl) {
+        return true; // First unit of user's chosen CEFR level is unlocked
+      }
+
       if (progress.unlockedOverrides?.[unitId] === true) return true;
 
       const previousUnit = orderedUnits[index - 1];
@@ -825,7 +835,65 @@ export function ProgressProvider({ children }) {
       const prevMastery = getUnitMastery(previousUnit.id);
       return prevMastery >= 70;
     },
-    [orderedUnits, progress.unlockedOverrides, getUnitMastery]
+    [orderedUnits, progress.unlockedOverrides, progress.activeLevel, getUnitMastery]
+  );
+
+  const activeLevel = ["A1", "A2", "B1", "B2"].includes((progress.activeLevel || "").toUpperCase())
+    ? progress.activeLevel.toUpperCase()
+    : "A1";
+
+  const selectLearningLevel = useCallback(
+    (levelId) => {
+      const normalized = (levelId || "A1").toUpperCase().trim();
+      if (!["A1", "A2", "B1", "B2"].includes(normalized)) return;
+
+      const firstUnitInLevel = orderedUnits.find(
+        (u) => (u.levelId || "").toUpperCase() === normalized
+      );
+
+      updateProgress((prev) => ({
+        ...prev,
+        activeLevel: normalized,
+        unlockedOverrides: {
+          ...(prev.unlockedOverrides || {}),
+          ...(firstUnitInLevel ? { [firstUnitInLevel.id]: true } : {})
+        }
+      }));
+
+      if (updateLanguageProgress && activeTargetLanguage) {
+        updateLanguageProgress(activeTargetLanguage, { level: normalized });
+      }
+    },
+    [orderedUnits, updateProgress, updateLanguageProgress, activeTargetLanguage]
+  );
+
+  const unlockLevel = useCallback(
+    (levelId) => {
+      const normalized = (levelId || "A1").toUpperCase().trim();
+      const levelUnits = orderedUnits.filter(
+        (u) => (u.levelId || "").toUpperCase() === normalized
+      );
+      if (levelUnits.length === 0) return;
+
+      const overrides = {};
+      levelUnits.forEach((u) => {
+        overrides[u.id] = true;
+      });
+
+      updateProgress((prev) => ({
+        ...prev,
+        activeLevel: normalized,
+        unlockedOverrides: {
+          ...(prev.unlockedOverrides || {}),
+          ...overrides
+        }
+      }));
+
+      if (updateLanguageProgress && activeTargetLanguage) {
+        updateLanguageProgress(activeTargetLanguage, { level: normalized });
+      }
+    },
+    [orderedUnits, updateProgress, updateLanguageProgress, activeTargetLanguage]
   );
 
   const unlockUnitOverride = useCallback(
@@ -1362,6 +1430,9 @@ export function ProgressProvider({ children }) {
         recordTappedWord,
         tappedWords: progress.tappedWords || [],
         orderedUnits,
+        activeLevel,
+        selectLearningLevel,
+        unlockLevel,
         getUnitProgress,
         getUnitMastery,
         getUnitMasteryBreakdown,

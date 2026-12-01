@@ -20,10 +20,11 @@ export function LevelSelector({ levels, selectedLevelId, onSelectLevel }) {
         return (
           <button
             key={lvl.id}
+            data-testid={`roadmap-level-${lvl.id}`}
             onClick={() => onSelectLevel(lvl.id)}
             className={`flex-1 min-w-[80px] py-2.5 px-3 rounded-xl transition-all duration-200 text-center relative ${
               isSelected
-                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold shadow-sm"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold shadow-sm ring-1 ring-amber-500/40"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-slate-800/50"
             }`}
           >

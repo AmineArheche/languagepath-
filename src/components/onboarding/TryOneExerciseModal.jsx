@@ -20,6 +20,7 @@ import { GermanText } from "../common/GermanText";
 import { triggerCelebration } from "../../utils/celebration";
 import { playSound } from "../../utils/soundEffects";
 import { getLocalDateString } from "../../services/streakService";
+import { useProgress } from "../../context/ProgressContext";
 
 export const ONBOARDING_STORAGE_KEYS = {
   COMPLETED: "deutschpath_onboarded",
@@ -76,13 +77,15 @@ const TASTE_TEST_ITEMS = [
 
 export function TryOneExerciseModal({ isOpen, onClose, onNavigate }) {
   const { t, i18n } = useTranslation("ui");
+  const { selectLearningLevel } = useProgress();
   const [step, setStep] = useState(1); // 1: Language, 2: Goal, 3: Taste Test, 4: 7-Day Plan Result
 
   // Step 1: Language
   const [selectedLang, setSelectedLang] = useState(i18n.language || "en");
 
-  // Step 2: Goal
+  // Step 2: Goal & Target CEFR Level (A1 - B2)
   const [goalType, setGoalType] = useState("general"); // 'general' | 'exam'
+  const [chosenLevel, setChosenLevel] = useState("A1");
   const [selectedExam, setSelectedExam] = useState("goethe-b1");
   const [examDate, setExamDate] = useState(() => {
     const d = new Date();
@@ -110,6 +113,9 @@ export function TryOneExerciseModal({ isOpen, onClose, onNavigate }) {
       localStorage.setItem(ONBOARDING_STORAGE_KEYS.PRIMARY_GOAL, goalType);
       if (goalType === "exam") {
         localStorage.setItem(ONBOARDING_STORAGE_KEYS.TARGET_EXAM_DATE, examDate);
+      }
+      if (selectLearningLevel && chosenLevel) {
+        selectLearningLevel(chosenLevel);
       }
     } catch {}
     setStep(3);
@@ -322,6 +328,40 @@ export function TryOneExerciseModal({ isOpen, onClose, onNavigate }) {
                   )}
                 </div>
               </button>
+            </div>
+
+            {/* Target Starting Level Selector (A1 to B2) */}
+            <div className="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                  Choose Your Starting Level (A1 – B2)
+                </span>
+                <span className="text-[10px] font-bold text-amber-400">
+                  Selected: {chosenLevel}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { id: "A1", name: "Beginner" },
+                  { id: "A2", name: "Elementary" },
+                  { id: "B1", name: "Intermediate" },
+                  { id: "B2", name: "Upper Int." }
+                ].map((lvl) => (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    onClick={() => setChosenLevel(lvl.id)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      chosenLevel === lvl.id
+                        ? "bg-amber-500 text-slate-950 border-amber-400 font-black shadow-sm"
+                        : "bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500"
+                    }`}
+                  >
+                    <div className="text-xs font-black">{lvl.id}</div>
+                    <div className="text-[10px] opacity-80 truncate">{lvl.name}</div>
+                  </button>
+                ))}
+              </div>
             </div>
 
             <button

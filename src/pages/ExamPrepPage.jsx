@@ -64,7 +64,8 @@ export function ExamPrepPage() {
     getExamInstitutions,
     getExamConfig,
     activeTargetLanguage,
-    activeCurriculum
+    activeCurriculum,
+    activeLevel
   } = useProgress();
 
   const institutions = useMemo(() => {
@@ -74,7 +75,13 @@ export function ExamPrepPage() {
 
   // Selected Exam Institution & CEFR Level
   const [selectedInstitution, setSelectedInstitution] = useLocalStorage("deutschpath_exam_institution", "goethe");
-  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_exam_level", "B1");
+  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_exam_level", activeLevel || "B1");
+
+  React.useEffect(() => {
+    if (activeLevel && ["A1", "A2", "B1", "B2"].includes(activeLevel)) {
+      setSelectedLevel(activeLevel);
+    }
+  }, [activeLevel, setSelectedLevel]);
 
   const activeInstId = useMemo(() => {
     const exists = institutions.some((i) => i.id === selectedInstitution);

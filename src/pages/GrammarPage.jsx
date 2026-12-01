@@ -6,10 +6,11 @@ import { GrammarContrastRunner } from "../components/grammar/GrammarContrastRunn
 import { WeakSpotsView } from "../components/grammar/WeakSpotsView";
 
 export function GrammarPage() {
-  const { allGrammarExercises, getWeakSpotExercises, getWeakSpots, activeCurriculum } = useProgress();
+  const { allGrammarExercises, getWeakSpotExercises, getWeakSpots, activeCurriculum, activeLevel } = useProgress();
 
   const [activeTab, setActiveTab] = useState("practice"); // "practice" | "interleaved" | "contrast" | "weakspots"
   const [selectedTopic, setSelectedTopic] = useState("all");
+  const [selectedLevelFilter, setSelectedLevelFilter] = useState("all"); // "all" | "A1" | "A2" | "B1" | "B2"
   const [isDrillingWeakSpots, setIsDrillingWeakSpots] = useState(false);
   const [customDrillExercises, setCustomDrillExercises] = useState(null);
 
@@ -19,7 +20,11 @@ export function GrammarPage() {
 
   // Interleaving generator: mixes diverse topics in round-robin sequence
   const interleavedExercises = useMemo(() => {
-    const list = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const rawList = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const list =
+      selectedLevelFilter === "all"
+        ? rawList
+        : rawList.filter((e) => (e.level || "A1").toUpperCase() === selectedLevelFilter);
     const topics = Array.from(new Set(list.map((e) => e.topic).filter(Boolean)));
     const grouped = {};
     topics.forEach((t) => {
@@ -36,11 +41,16 @@ export function GrammarPage() {
       });
     }
     return result;
-  }, [allGrammarExercises]);
+  }, [allGrammarExercises, selectedLevelFilter]);
 
   // Exercises to practice
   const exercisesToRun = useMemo(() => {
-    const list = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const rawList = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const list =
+      selectedLevelFilter === "all"
+        ? rawList
+        : rawList.filter((e) => (e.level || "A1").toUpperCase() === selectedLevelFilter);
+
     if (customDrillExercises && customDrillExercises.length > 0) {
       return customDrillExercises;
     }
@@ -55,7 +65,7 @@ export function GrammarPage() {
       return list;
     }
     return list.filter((e) => e.topic === selectedTopic);
-  }, [allGrammarExercises, selectedTopic, isDrillingWeakSpots, getWeakSpotExercises, customDrillExercises, activeTab, interleavedExercises]);
+  }, [allGrammarExercises, selectedTopic, selectedLevelFilter, isDrillingWeakSpots, getWeakSpotExercises, customDrillExercises, activeTab, interleavedExercises]);
 
   const handleStartWeakSpotDrill = (recommendedExercises) => {
     if (Array.isArray(recommendedExercises) && recommendedExercises.length > 0) {
@@ -187,34 +197,56 @@ export function GrammarPage() {
               </span>
             </div>
           ) : (
-            /* Topic Filter Pills */
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                { id: "all", label: "All Topics" },
-                { id: "articles", label: "Articles" },
-                { id: "verb-conjugation", label: "Verb Conjugation" },
-                { id: "adjective-endings", label: "Adjective Endings" },
-                { id: "cases", label: "Cases (Nom/Akk/Dat)" },
-                { id: "sentence-order", label: "Sentence Order (V2)" }
-              ].map((topic) => (
-                <button
-                  key={topic.id}
-                  onClick={() => setSelectedTopic(topic.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                    selectedTopic === topic.id
-                      ? "bg-amber-500 text-white shadow-sm"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {topic.label}
-                </button>
-              ))}
+            <div className="space-y-3">
+              {/* CEFR Level Filter Pills (All / A1 / A2 / B1 / B2) */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+                  Level:
+                </span>
+                {["all", "A1", "A2", "B1", "B2"].map((lvl) => (
+                  <button
+                    key={lvl}
+                    onClick={() => setSelectedLevelFilter(lvl)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
+                      selectedLevelFilter === lvl
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "bg-slate-800 text-slate-400 hover:text-white border border-slate-700/60"
+                    }`}
+                  >
+                    {lvl === "all" ? "All Levels" : lvl}
+                  </button>
+                ))}
+              </div>
+
+              {/* Topic Filter Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {[
+                  { id: "all", label: "All Topics" },
+                  { id: "articles", label: "Articles" },
+                  { id: "verb-conjugation", label: "Verb Conjugation" },
+                  { id: "adjective-endings", label: "Adjective Endings" },
+                  { id: "cases", label: "Cases (Nom/Akk/Dat)" },
+                  { id: "sentence-order", label: "Sentence Order (V2)" }
+                ].map((topic) => (
+                  <button
+                    key={topic.id}
+                    onClick={() => setSelectedTopic(topic.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all ${
+                      selectedTopic === topic.id
+                        ? "bg-amber-500 text-white shadow-sm"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {topic.label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Interactive Exercise Runner */}
           <GrammarExerciseRunner
-            key={`${selectedTopic}-${isDrillingWeakSpots}-${activeTab}`}
+            key={`${selectedTopic}-${selectedLevelFilter}-${isDrillingWeakSpots}-${activeTab}`}
             exercises={exercisesToRun}
             onFinish={handleFinishSession}
           />

@@ -32,10 +32,12 @@ import {
   TrendingUp
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useProgress } from "../context/ProgressContext";
 import { SUPPORTED_TARGET_LANGUAGES } from "../data/languages";
 import { Button } from "../components/common/Button";
 
 export function ProfilePage({ onNavigate }) {
+  const { activeLevel, selectLearningLevel } = useProgress();
   const {
     user,
     isAuthenticated,
@@ -282,14 +284,27 @@ export function ProfilePage({ onNavigate }) {
             </div>
           </div>
 
-          {/* Quick Nav to Roadmap / Flashcards */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="px-5 py-3 rounded-2xl bg-amber-950/40 border border-amber-900/80 text-center">
-              <div className="text-2xl font-black text-amber-400">
-                Niveau {activeProgress.level}
+          {/* Quick Nav to Roadmap / Level Picker / Flashcards */}
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="px-4 py-2.5 rounded-2xl bg-amber-950/40 border border-amber-900/80 text-center space-y-1.5">
+              <div className="text-xs font-black text-amber-400 uppercase tracking-wide">
+                Niveau choisi : {activeLevel || activeProgress.level}
               </div>
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                {activeProgress.xp} XP acquis
+              <div className="flex items-center justify-center gap-1">
+                {["A1", "A2", "B1", "B2"].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => selectLearningLevel(lvl)}
+                    className={`px-2 py-0.5 rounded-lg text-[11px] font-black transition-all ${
+                      (activeLevel || activeProgress.level) === lvl
+                        ? "bg-amber-500 text-slate-950 shadow-xs"
+                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
               </div>
             </div>
 

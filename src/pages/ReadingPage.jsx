@@ -26,12 +26,19 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 const LEVELS = ["A1", "A2", "B1", "B2"];
 
 export function ReadingPage() {
-  const { getReadingScore, progress, readingTexts: ctxReadingTexts, activeCurriculum, activeTargetLanguage } = useProgress();
+  const { getReadingScore, progress, readingTexts: ctxReadingTexts, activeCurriculum, activeTargetLanguage, activeLevel } = useProgress();
   const readingTextsData = ctxReadingTexts && ctxReadingTexts.length > 0 ? ctxReadingTexts : fallbackReadingTextsData;
   const { registerExerciseContext, clearExerciseContext } = useExercise();
-  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_reading_level", "A1");
+  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_reading_level", activeLevel || "A1");
   const [activeTextId, setActiveTextId] = useState(null);
   const [activeEvidenceSpan, setActiveEvidenceSpan] = useState(null);
+
+  // Sync local view when global target level changes
+  useEffect(() => {
+    if (activeLevel && LEVELS.includes(activeLevel)) {
+      setSelectedLevel(activeLevel);
+    }
+  }, [activeLevel, setSelectedLevel]);
 
   // Filter texts by selected level
   const textsInLevel = useMemo(() => {

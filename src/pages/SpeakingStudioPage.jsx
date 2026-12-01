@@ -163,12 +163,18 @@ const ORAL_REDEMITTEL_BY_LANG = {
 };
 
 export function SpeakingStudioPage({ onNavigate }) {
-  const { activeTargetLanguage, activeCurriculum } = useProgress?.() || {};
+  const { activeTargetLanguage, activeCurriculum, activeLevel } = useProgress?.() || {};
   const speechLang = LANG_BCP47[activeTargetLanguage] || "de-DE";
   const langName = activeCurriculum?.name || activeCurriculum?.languageName || "German";
   const { speak } = useSpeech({ lang: speechLang, rate: 0.95 });
 
-  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_speaking_level", "A1");
+  const [selectedLevel, setSelectedLevel] = useLocalStorage("deutschpath_speaking_level", activeLevel || "A1");
+
+  React.useEffect(() => {
+    if (activeLevel && LEVELS.includes(activeLevel)) {
+      setSelectedLevel(activeLevel);
+    }
+  }, [activeLevel, setSelectedLevel]);
   const [selectedRubric, setSelectedRubric] = useLocalStorage("deutschpath_speaking_rubric", "goethe");
   const [cloudConsent, setCloudConsent] = useLocalStorage("deutschpath_cloud_audio_consent", false);
   const [geminiApiKey] = useLocalStorage("deutschpath_gemini_api_key", "");

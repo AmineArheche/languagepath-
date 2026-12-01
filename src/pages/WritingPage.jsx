@@ -33,7 +33,7 @@ import { useExercise } from "../context/ExerciseContext";
 import { playSound } from "../utils/soundEffects";
 
 export function WritingPage() {
-  const { checkAndUpdateStreak, recordError, activeTargetLanguage, activeCurriculum } = useProgress();
+  const { checkAndUpdateStreak, recordError, activeTargetLanguage, activeCurriculum, activeLevel } = useProgress();
   const langName = activeCurriculum?.name || activeCurriculum?.languageName || "German";
   const exerciseState = useExercise();
   const registerExerciseContext = exerciseState?.registerExerciseContext;
@@ -41,9 +41,15 @@ export function WritingPage() {
   const registerTextInserter = exerciseState?.registerTextInserter;
   const textareaRef = useRef(null);
 
-  const [level, setLevel] = useLocalStorage("deutschpath_writing_level", "A1");
+  const [level, setLevel] = useLocalStorage("deutschpath_writing_level", activeLevel || "A1");
   const [apiKey] = useLocalStorage("deutschpath_gemini_api_key", "");
   const [rubricInstitution, setRubricInstitution] = useLocalStorage("deutschpath_writing_rubric", "goethe");
+
+  useEffect(() => {
+    if (activeLevel && ["A1", "A2", "B1", "B2"].includes(activeLevel)) {
+      setLevel(activeLevel);
+    }
+  }, [activeLevel, setLevel]);
 
   const activeRubric = getRubric(rubricInstitution, level);
 

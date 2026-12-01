@@ -9,6 +9,9 @@ import { useProgress } from "../context/ProgressContext";
 export function RoadmapPage({ onSelectLesson, onNavigate }) {
   const {
     progress,
+    activeLevel,
+    selectLearningLevel,
+    unlockLevel,
     getUnitProgress,
     getUnitStatus,
     setUnitProgress,
@@ -22,7 +25,8 @@ export function RoadmapPage({ onSelectLesson, onNavigate }) {
 
   const levels = activeCurriculum?.levels || getAllLevels(activeTargetLanguage);
   const orderedUnits = ctxOrderedUnits || getAllUnitsOrdered(activeTargetLanguage);
-  const [selectedLevelId, setSelectedLevelId] = useState("A1");
+  const selectedLevelId = activeLevel || "A1";
+  const setSelectedLevelId = selectLearningLevel;
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
 
   const currentLevel = levels.find((lvl) => lvl.id.toUpperCase() === (selectedLevelId || "A1").toUpperCase()) || levels[0];
@@ -138,19 +142,33 @@ export function RoadmapPage({ onSelectLesson, onNavigate }) {
           </span>
         </div>
 
-        {/* Quick Demo Helper */}
-        <button
-          type="button"
-          onClick={() => {
-            // Quick test: mark unit 1 to 75% so unit 2 unlocks!
-            if (levelUnits[0]) {
-              setUnitProgress(levelUnits[0].id, 75);
-            }
-          }}
-          className="text-[11px] font-bold text-amber-700 dark:text-amber-300 underline hover:no-underline"
-        >
-          Simulate Unit 1 at 75%
-        </button>
+        {/* Quick Helpers: Unlock whole level or simulate progress */}
+        <div className="flex items-center gap-3">
+          {lockedInLevel > 0 && (
+            <button
+              type="button"
+              data-testid="unlock-all-level-btn"
+              onClick={() => unlockLevel(currentLevel.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] shadow-xs transition-all active:scale-95"
+            >
+              <Unlock className="w-3.5 h-3.5" />
+              <span>Unlock All {currentLevel.id} Units</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              // Quick test: mark unit 1 to 75% so unit 2 unlocks!
+              if (levelUnits[0]) {
+                setUnitProgress(levelUnits[0].id, 75);
+              }
+            }}
+            className="text-[11px] font-bold text-amber-700 dark:text-amber-300 underline hover:no-underline"
+          >
+            Simulate Unit 1 at 75%
+          </button>
+        </div>
       </div>
 
       {/* 8 Units of Selected Level */}

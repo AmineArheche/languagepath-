@@ -351,4 +351,44 @@ test.describe("DeutschPath Smoke Suite", () => {
 
     expect(uncaughtErrors).toEqual([]);
   });
+
+  test("9. Learner can choose any CEFR level (A1 to B2) globally and unlock units cleanly", async ({ page }) => {
+    const uncaughtErrors = [];
+    page.on("pageerror", (err) => uncaughtErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      localStorage.setItem("deutschpath_onboarded", "true");
+    });
+
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    // Open Navbar Level Switcher and select B1
+    const switcherBtn = page.locator("[data-testid='level-switcher-btn']").first();
+    await expect(switcherBtn).toBeVisible({ timeout: 5000 });
+    await switcherBtn.click();
+
+    const optB1 = page.locator("[data-testid='level-option-B1']").first();
+    await expect(optB1).toBeVisible({ timeout: 5000 });
+    await optB1.click();
+
+    // Roadmap should immediately update to Level B1
+    await expect(page.locator("text=Level B1 Units")).toBeVisible({ timeout: 5000 });
+
+    // Unit 1 of B1 is unlocked; "Unlock All B1 Units" button should unlock the rest
+    const unlockAllBtn = page.locator("[data-testid='unlock-all-level-btn']").first();
+    await expect(unlockAllBtn).toBeVisible({ timeout: 5000 });
+    await unlockAllBtn.click();
+
+    // Unlock button disappears once all 8 units are unlocked, and In Progress shows 8 / 8
+    await expect(unlockAllBtn).not.toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=8 / 8").first()).toBeVisible({ timeout: 5000 });
+
+    // Switch to B2 from Roadmap LevelSelector
+    const b2Tab = page.locator("[data-testid='roadmap-level-B2']").first();
+    await b2Tab.click();
+    await expect(page.locator("text=Level B2 Units")).toBeVisible({ timeout: 5000 });
+
+    expect(uncaughtErrors).toEqual([]);
+  });
 });

@@ -73,7 +73,10 @@ export function PracticePage({ onNavigate }) {
       case "starred":
         return list.filter((c) => Array.isArray(progress.starredCards) && progress.starredCards.includes(c.id));
       case "A1":
-        return list.filter((c) => c.level === "A1");
+      case "A2":
+      case "B1":
+      case "B2":
+        return list.filter((c) => (c.level || "A1").toUpperCase() === activeTab);
       case "all":
       default:
         return list;
@@ -190,16 +193,24 @@ export function PracticePage({ onNavigate }) {
           All Cards ({allFlashcards.length})
         </button>
 
-        <button
-          onClick={() => setActiveTab("A1")}
-          className={`px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0 transition-all ${
-            activeTab === "A1"
-              ? "bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/20"
-              : "bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700"
-          }`}
-        >
-          Starter Deck (50)
-        </button>
+        {["A1", "A2", "B1", "B2"].map((lvl) => {
+          const countForLevel = (Array.isArray(allFlashcards) ? allFlashcards : []).filter(
+            (c) => (c.level || "A1").toUpperCase() === lvl
+          ).length;
+          return (
+            <button
+              key={lvl}
+              onClick={() => setActiveTab(lvl)}
+              className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold shrink-0 transition-all ${
+                activeTab === lvl
+                  ? "bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/20"
+                  : "bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700"
+              }`}
+            >
+              Level {lvl} ({countForLevel})
+            </button>
+          );
+        })}
 
         {customCards.length > 0 && (
           <button

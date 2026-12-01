@@ -74,11 +74,17 @@ export const QUICK_PROMPTS_BY_LANG = {
 export const QUICK_PROMPTS = QUICK_PROMPTS_BY_LANG.de;
 
 export function ConversationPage() {
-  const { checkAndUpdateStreak, recordError, activeTargetLanguage, activeCurriculum } = useProgress();
+  const { checkAndUpdateStreak, recordError, activeTargetLanguage, activeCurriculum, activeLevel } = useProgress();
   const langName = activeCurriculum?.name || activeCurriculum?.languageName || "German";
-  const [level, setLevel] = useLocalStorage("deutschpath_tutor_level", "A1");
+  const [level, setLevel] = useLocalStorage("deutschpath_tutor_level", activeLevel || "A1");
   const [scenarioId, setScenarioId] = useLocalStorage("deutschpath_tutor_scenario", "cafe");
   const [apiKey, setApiKey] = useLocalStorage("deutschpath_gemini_api_key", "");
+
+  useEffect(() => {
+    if (activeLevel && ["A1", "A2", "B1", "B2"].includes(activeLevel)) {
+      setLevel(activeLevel);
+    }
+  }, [activeLevel, setLevel]);
 
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);

@@ -3,6 +3,7 @@ import { Flame, Zap, Sparkles, User } from "lucide-react";
 import { useProgress } from "../../context/ProgressContext";
 import { useAuth } from "../../context/AuthContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { LevelSwitcher } from "./LevelSwitcher";
 import { ThemeToggle } from "../common/ThemeToggle";
 import { BrandLogo } from "../common/BrandLogo";
 
@@ -29,6 +30,9 @@ export function Navbar({ onNavigate, currentPage, onOpenTasteTest }) {
         <div className="flex items-center gap-2 sm:gap-3.5">
           {/* Target Language Switcher Dropdown */}
           <LanguageSwitcher onNavigateToProfile={() => onNavigate("profile")} />
+
+          {/* Target CEFR Level Switcher Dropdown (A1 to B2) */}
+          <LevelSwitcher />
 
           {/* 3-Minute Taste Test CTA */}
           {onOpenTasteTest && (
