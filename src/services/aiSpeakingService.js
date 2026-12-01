@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { getRubric } from "../data/rubrics/index.js";
+import { getTasksByLangAndLevel } from "../data/multilingual/writingTasksCatalog.js";
+import { SPEAKING_TASKS_BY_LANGUAGE } from "../data/multilingual/speakingAndContrastCatalog.js";
 import { splitGermanSentences } from "../utils/textFormatting.js";
 
 export const SpeakingEvaluationSchema = z.object({
@@ -585,3 +587,14 @@ export const SPEAKING_TASKS = {
     }
   ]
 };
+
+export function getSpeakingTasksByLanguage(langId = "de", level = "A1") {
+  const normLang = (langId || "de").toLowerCase().trim();
+  const normLvl = (level || "A1").toUpperCase().trim();
+  if (normLang === "de") {
+    return SPEAKING_TASKS[normLvl] || SPEAKING_TASKS.A1;
+  }
+  const pool = SPEAKING_TASKS_BY_LANGUAGE[normLang];
+  if (!pool) return SPEAKING_TASKS[normLvl] || SPEAKING_TASKS.A1;
+  return pool[normLvl] || pool.A1 || Object.values(pool)[0];
+}

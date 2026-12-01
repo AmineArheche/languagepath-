@@ -895,7 +895,7 @@ export function ExamPrepPage() {
                                   </span>
                                 ))
                               ) : (
-                                <span className="text-slate-400">Standard Goethe Scores</span>
+                                <span className="text-slate-400">Standard {currentExam?.examMeta?.name || "Exam"} Scores</span>
                               )}
                             </div>
                           </td>

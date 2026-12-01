@@ -37,7 +37,8 @@ export function ContextTutor({ className = "" }) {
     highlightPassageSpans
   } = useExercise();
 
-  const { addCustomFlashcard, allFlashcards } = useProgress();
+  const { addCustomFlashcard, allFlashcards, activeCurriculum } = useProgress();
+  const tutorLangName = activeCurriculum?.languageName || "Target Language";
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("ladder"); // "ladder" | "chips" | "chat"
@@ -359,7 +360,7 @@ export function ContextTutor({ className = "" }) {
             {isLoading && (
               <div className="p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center gap-3 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                 <Bot className="w-5 h-5 animate-bounce text-indigo-600" />
-                <span>Thinking in German & analyzing context...</span>
+                <span>Thinking in {tutorLangName} & analyzing context...</span>
               </div>
             )}
 

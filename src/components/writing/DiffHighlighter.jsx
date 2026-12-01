@@ -158,7 +158,7 @@ export function DiffHighlighter({ originalText = "", correctedText = "", mistake
                 <span
                   key={idx}
                   className="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-100 px-1 py-0.5 mx-0.5 rounded font-extrabold border border-emerald-300 dark:border-emerald-700/80"
-                  title="Corrected German wording"
+                  title="Corrected wording"
                 >
                   {chunk.text}
                 </span>
@@ -197,8 +197,8 @@ export function DiffHighlighter({ originalText = "", correctedText = "", mistake
 
           <div className="p-4 rounded-2xl bg-emerald-50/40 dark:bg-slate-900/60 border border-emerald-200 dark:border-emerald-900/60 space-y-2">
             <div className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center justify-between">
-              <span>Corrected Natural German</span>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Standard standard German</span>
+              <span>Corrected Natural Text</span>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Fluent Standard</span>
             </div>
             <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
               {diffChunks.map((chunk, idx) => {

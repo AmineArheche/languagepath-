@@ -19,8 +19,9 @@ import { Button } from "../common/Button";
 const TARGET_LEVELS = ["A2", "B1", "B2"];
 
 export function LevelReadinessCard({ onNavigateToExams, onNavigateToRoadmap }) {
-  const { calculateLevelReadiness } = useProgress();
+  const { calculateLevelReadiness, activeCurriculum } = useProgress();
   const [selectedTarget, setSelectedTarget] = useState("A2");
+  const examName = activeCurriculum?.exam || "Official CEFR Exam";
 
   const readinessData = calculateLevelReadiness(selectedTarget);
   const { readinessScore, breakdown, currentBaseLevel, wordsCount, targetWords, details } = readinessData;
@@ -86,7 +87,7 @@ export function LevelReadinessCard({ onNavigateToExams, onNavigateToRoadmap }) {
           </h4>
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm">
             Weighted across curriculum mastery, grammar accuracy, active vocabulary retention,
-            reading score, and Goethe mock exams.
+            reading score, and {examName} mock exams.
           </p>
         </div>
 

@@ -391,4 +391,53 @@ test.describe("DeutschPath Smoke Suite", () => {
 
     expect(uncaughtErrors).toEqual([]);
   });
+
+  test("10. Selecting Italian switches Writing, Speaking, Reading, Grammar, and Vocabulary exercises strictly to Italian", async ({ page }) => {
+    const uncaughtErrors = [];
+    page.on("pageerror", (err) => uncaughtErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      localStorage.setItem("deutschpath_onboarded", "true");
+    });
+
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    // Switch target language to Italian via Navbar Language Switcher
+    await page.getByRole("button", { name: "Sélecteur de langue d'apprentissage" }).click();
+    const addLangBtn = page.locator("button:has-text('Ajouter une langue')").first();
+    if (await addLangBtn.isVisible()) {
+      await addLangBtn.click();
+    }
+    await page.locator("button:has-text('Italien')").first().click();
+
+    // 1. Writing Studio: Italian prompts & phrases, NO German hints
+    await page.locator("[data-testid='nav-writing']").first().click();
+    await expect(page.locator("h1:has-text('Writing Studio')")).toContainText(/Itali/i, { timeout: 5000 });
+    await expect(page.locator("text=Gentile Signor/Signora")).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=Sehr geehrter Herr")).not.toBeVisible();
+
+    // 2. Reading Library: authentic Italian stories
+    await page.locator("[data-testid='nav-reading']").first().click();
+    await expect(page.locator("text=Una mattina a Roma")).toBeVisible({ timeout: 5000 });
+
+    // 3. Grammar Studio: Italian grammar topics
+    await page.locator("[data-testid='nav-grammar']").first().click();
+    await expect(page.locator("text=Articoli Determinativi")).toBeVisible({ timeout: 5000 });
+
+    // 4. Speaking Studio: Italian prompts & Redemittel
+    await page.locator("[data-testid='nav-speaking']").first().click();
+    await expect(page.locator("h1:has-text('Speaking Studio')")).toContainText(/Itali/i, { timeout: 5000 });
+    await expect(page.locator("text=Buongiorno, mi chiamo")).toBeVisible({ timeout: 5000 });
+
+    // 5. Exam Prep: Certificazione CELI
+    await page.locator("[data-testid='nav-exam']").first().click();
+    await expect(page.locator("text=CELI").first()).toBeVisible({ timeout: 5000 });
+
+    // 6. Dictionary: Italian vocabulary
+    await page.locator("[data-testid='nav-dictionary']").first().click();
+    await expect(page.getByRole("heading", { name: "Caffè" })).toBeVisible({ timeout: 5000 });
+
+    expect(uncaughtErrors).toEqual([]);
+  });
 });

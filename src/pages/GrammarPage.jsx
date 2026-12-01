@@ -6,13 +6,41 @@ import { GrammarContrastRunner } from "../components/grammar/GrammarContrastRunn
 import { WeakSpotsView } from "../components/grammar/WeakSpotsView";
 
 export function GrammarPage() {
-  const { allGrammarExercises, getWeakSpotExercises, getWeakSpots, activeCurriculum, activeLevel } = useProgress();
+  const { allGrammarExercises, getWeakSpotExercises, getWeakSpots, activeCurriculum, activeLevel, activeTargetLanguage } = useProgress();
 
   const [activeTab, setActiveTab] = useState("practice"); // "practice" | "interleaved" | "contrast" | "weakspots"
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [selectedLevelFilter, setSelectedLevelFilter] = useState("all"); // "all" | "A1" | "A2" | "B1" | "B2"
   const [isDrillingWeakSpots, setIsDrillingWeakSpots] = useState(false);
   const [customDrillExercises, setCustomDrillExercises] = useState(null);
+
+  // Reset topic filter when target language changes
+  React.useEffect(() => {
+    setSelectedTopic("all");
+  }, [activeTargetLanguage]);
+
+  const topicPills = useMemo(() => {
+    if (!activeTargetLanguage || activeTargetLanguage === "de") {
+      return [
+        { id: "all", label: "All Topics" },
+        { id: "articles", label: "Articles" },
+        { id: "verb-conjugation", label: "Verb Conjugation" },
+        { id: "adjective-endings", label: "Adjective Endings" },
+        { id: "cases", label: "Cases (Nom/Akk/Dat)" },
+        { id: "sentence-order", label: "Sentence Order (V2)" }
+      ];
+    }
+    const list = Array.isArray(allGrammarExercises) ? allGrammarExercises : [];
+    const seen = new Set();
+    const dynamic = [{ id: "all", label: "All Topics" }];
+    list.forEach((e) => {
+      if (e.topic && !seen.has(e.topic)) {
+        seen.add(e.topic);
+        dynamic.push({ id: e.topic, label: e.topicLabel || e.topic });
+      }
+    });
+    return dynamic;
+  }, [activeTargetLanguage, allGrammarExercises]);
 
   const rawWeakSpots = getWeakSpots ? getWeakSpots() : [];
   const weakSpots = Array.isArray(rawWeakSpots) ? rawWeakSpots : [];
@@ -220,14 +248,7 @@ export function GrammarPage() {
 
               {/* Topic Filter Pills */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {[
-                  { id: "all", label: "All Topics" },
-                  { id: "articles", label: "Articles" },
-                  { id: "verb-conjugation", label: "Verb Conjugation" },
-                  { id: "adjective-endings", label: "Adjective Endings" },
-                  { id: "cases", label: "Cases (Nom/Akk/Dat)" },
-                  { id: "sentence-order", label: "Sentence Order (V2)" }
-                ].map((topic) => (
+                {topicPills.map((topic) => (
                   <button
                     key={topic.id}
                     onClick={() => setSelectedTopic(topic.id)}

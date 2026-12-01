@@ -34,11 +34,16 @@ export function DashboardPage({ onNavigate }) {
     getDueCards,
     calculateLevelReadiness,
     getTopWeeklyErrors,
-    getRecommendedDrill
+    getRecommendedDrill,
+    activeCurriculum,
+    activeLevel
   } = useProgress();
 
+  const langName = activeCurriculum?.languageName || "Language";
+  const examName = activeCurriculum?.exam || "Official Exam";
+  const targetGoalLevel = activeLevel || "A2";
   const wordsLearned = getWordsLearnedCount();
-  const readinessA2 = calculateLevelReadiness("A2");
+  const readinessA2 = calculateLevelReadiness(targetGoalLevel);
   const dueCardsCount = getDueCards().length;
   const topWeeklyErrors = getTopWeeklyErrors(3);
   const recommendedDrill = getRecommendedDrill(5);
@@ -81,10 +86,10 @@ export function DashboardPage({ onNavigate }) {
             Learning Analytics & Readiness
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Willkommen zurück! (Dashboard)
+            {langName} Learning Dashboard
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Track your German fluency journey across daily streak, vocabulary growth, grammar accuracy, and Goethe exam readiness.
+            Track your {langName} fluency journey across daily streak, vocabulary growth, grammar accuracy, and {examName} readiness.
           </p>
         </div>
 
@@ -106,7 +111,7 @@ export function DashboardPage({ onNavigate }) {
             className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20"
           >
             <Award className="w-4 h-4 mr-1.5" />
-            Goethe Exam Prep
+            {examName} Prep
           </Button>
         </div>
       </div>
@@ -130,7 +135,7 @@ export function DashboardPage({ onNavigate }) {
               <span className="text-sm font-semibold text-slate-400">Tage (Days)</span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Daily German practice streak
+              Daily {langName} practice streak
             </p>
           </div>
 
@@ -249,8 +254,8 @@ export function DashboardPage({ onNavigate }) {
           </div>
 
           <div className="pt-2 border-t border-slate-800 text-xs font-semibold text-purple-300 flex items-center justify-between">
-            <span>Next CEFR Goal</span>
-            <span className="font-bold">Goethe A2</span>
+            <span>Current Target Goal</span>
+            <span className="font-bold">{langName} {targetGoalLevel}</span>
           </div>
         </div>
       </div>
@@ -388,7 +393,7 @@ export function DashboardPage({ onNavigate }) {
             )}
           </div>
 
-          {/* Goethe Exam Prep Quick Banner */}
+          {/* Official Exam Prep Quick Banner */}
           <div className="p-6 rounded-3xl bg-gradient-to-br from-indigo-900 to-slate-900 text-white shadow-xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-2xl bg-white/20 backdrop-blur-sm">
@@ -396,16 +401,16 @@ export function DashboardPage({ onNavigate }) {
               </div>
               <div>
                 <h3 className="font-bold text-base leading-tight">
-                  Goethe-Zertifikat Mock Tests
+                  {examName} Mock Tests
                 </h3>
                 <p className="text-xs text-indigo-200">
-                  Timed simulated exams with 4 modules & score
+                  Timed simulated exams with 4 modules &amp; score
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Test your proficiency in all four sections: <strong>Lesen</strong>, <strong>Hören</strong> (with native audio), <strong>Schreiben</strong>, and <strong>Sprechen</strong>.
+              Test your {langName} proficiency across Reading, Listening (native audio), Writing, and Speaking modules.
             </p>
 
             <Button

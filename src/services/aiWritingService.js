@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { getRubric } from "../data/rubrics/index.js";
+import {
+  getTasksByLangAndLevel,
+  MODEL_ANSWERS_BY_LANGUAGE
+} from "../data/multilingual/writingTasksCatalog.js";
 
 /**
  * Output Schema for Writing Evaluation
@@ -276,6 +280,10 @@ export const WRITING_TASKS = {
   ]
 };
 
+export function getWritingTasksByLanguage(langId = "de", level = "A1") {
+  return getTasksByLangAndLevel(WRITING_TASKS, langId, level);
+}
+
 export function getHigherLevel(level) {
   switch (level?.toUpperCase()) {
     case "A1":
@@ -429,7 +437,8 @@ export function generateOfflineWritingEvaluation({
   requiredPoints = [],
   targetWords = "30 - 50 words",
   userText = "",
-  rubricInstitution = "goethe"
+  rubricInstitution = "goethe",
+  targetLanguage = "German"
 }) {
   const higherLevel = getHigherLevel(level);
   const rubric = getRubric(rubricInstitution, level);
@@ -684,7 +693,19 @@ export function generateOfflineWritingEvaluation({
     }
   };
 
-  const modelAns = modelAnswers[higherLevel] || modelAnswers.A2;
+  const langKeyMap = {
+    english: "en", en: "en",
+    spanish: "es", espagnol: "es", español: "es", es: "es",
+    french: "fr", français: "fr", fr: "fr",
+    italian: "it", italien: "it", italiano: "it", it: "it",
+    arabic: "ar", arabe: "ar", "العربية": "ar", ar: "ar"
+  };
+  const resolvedLang = langKeyMap[(targetLanguage || "de").toLowerCase().trim()] || "de";
+  const langModels = MODEL_ANSWERS_BY_LANGUAGE[resolvedLang];
+  const modelAns =
+    (langModels && (langModels[higherLevel] || langModels.A2 || Object.values(langModels)[0])) ||
+    modelAnswers[higherLevel] ||
+    modelAnswers.A2;
 
   const result = {
     taskPoints,
@@ -740,7 +761,8 @@ export async function evaluateWriting({
       requiredPoints,
       targetWords,
       userText,
-      rubricInstitution
+      rubricInstitution,
+      targetLanguage
     });
   }
 
@@ -794,7 +816,8 @@ export async function evaluateWriting({
         requiredPoints,
         targetWords,
         userText,
-        rubricInstitution
+        rubricInstitution,
+        targetLanguage
       });
       return {
         ...fallback,
@@ -823,7 +846,8 @@ export async function evaluateWriting({
       requiredPoints,
       targetWords,
       userText,
-      rubricInstitution
+      rubricInstitution,
+      targetLanguage
     });
   }
 }

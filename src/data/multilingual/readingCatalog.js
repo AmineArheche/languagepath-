@@ -171,19 +171,151 @@ export const arabicReadingTexts = [
   }
 ];
 
+export const italianReadingTexts = [
+  {
+    id: "read-it-001",
+    title: "Una mattina a Roma",
+    englishTitle: "A Morning in Rome",
+    category: "Daily Life & Travel",
+    level: "A1",
+    estimatedMinutes: 3,
+    audioDurationSeconds: 60,
+    summary: "Marco inizia la sua giornata nel centro di Roma tra un caffè al bar e la scuola di lingua.",
+    content: `Ogni mattina Marco si sveglia alle sette e mezza. Apre la finestra e guarda le strade tranquille di Roma. Dopo una doccia veloce, scende al bar sotto casa per fare colazione.
+"Buongiorno! Vorrei un cappuccino e un cornetto alla crema, per favore", dice al barista con un sorriso.
+"Subito! Ecco a lei", risponde il barista gentile.
+Marco legge qualche pagina del giornale mentre beve il cappuccino caldo. Poi prende l'autobus per andare al corso d'italiano. Studiare a Roma è un'esperienza meravigliosa!`,
+    glossary: [
+      { word: "colazione", translation: "breakfast / petit-déjeuner", phonetic: "/ko.latˈtsjo.ne/" },
+      { word: "cornetto", translation: "croissant", phonetic: "/korˈnet.to/" },
+      { word: "subito", translation: "right away / tout de suite", phonetic: "/ˈsu.bi.to/" }
+    ],
+    questions: [
+      {
+        id: "q-it-1-1",
+        question: "Cosa ordina Marco per colazione al bar?",
+        options: [
+          "Un cappuccino e un cornetto alla crema",
+          "Un tè freddo e una pizza",
+          "Solo un succo d'arancia"
+        ],
+        correctIndex: 0,
+        explanation: "Nel testo Marco dice: 'Vorrei un cappuccino e un cornetto alla crema, per favore'."
+      },
+      {
+        id: "q-it-1-2",
+        question: "Come va Marco al corso d'italiano?",
+        options: ["Prende l'autobus", "Va in bicicletta", "Prende il treno"],
+        correctIndex: 0,
+        explanation: "Il testo dice chiaramente: 'Poi prende l'autobus per andare al corso d'italiano'."
+      }
+    ]
+  },
+  {
+    id: "read-it-002",
+    title: "Il fine settimana a Firenze",
+    englishTitle: "A Weekend in Florence",
+    category: "Culture & Art",
+    level: "A2",
+    estimatedMinutes: 4,
+    audioDurationSeconds: 80,
+    summary: "Giulia visita i musei di Firenze con la sua amica Elena e scopre la cucina toscana.",
+    content: `Sabato scorso Giulia ed Elena hanno preso il treno ad alta velocità da Milano a Firenze. Il viaggio è durato meno di due ore. Arrivate in centro, hanno visitato la Galleria degli Uffizi e hanno ammirato i famosi dipinti del Rinascimento.
+Nel pomeriggio hanno camminato lungo il Ponte Vecchio e si sono fermate in una trattoria tipica per assaggiare la ribollita toscana.
+"Firenze è una città incantevole, piena d'arte e di storia", ha detto Giulia entusiasta prima di ripartire domenica sera.`,
+    glossary: [
+      { word: "dipinti", translation: "paintings / tableaux", phonetic: "/diˈpin.ti/" },
+      { word: "incantevole", translation: "enchanting / ravissante", phonetic: "/in.kanˈte.vo.le/" }
+    ],
+    questions: [
+      {
+        id: "q-it-2-1",
+        question: "Quanto è durato il viaggio in treno da Milano a Firenze?",
+        options: ["Meno di due ore", "Quattro ore", "Tutta la giornata"],
+        correctIndex: 0,
+        explanation: "Nel testo si legge: 'Il viaggio è durato meno di due ore'."
+      }
+    ]
+  },
+  {
+    id: "read-it-003",
+    title: "Lavorare da remoto nelle città italiane",
+    englishTitle: "Remote Work in Italian Cities",
+    category: "Society & Work",
+    level: "B1",
+    estimatedMinutes: 5,
+    audioDurationSeconds: 95,
+    summary: "Sempre più professionisti scelgono piccoli borghi o città d'arte italiane per lavorare da remoto.",
+    content: `Negli ultimi anni il lavoro da remoto ha trasformato le abitudini di migliaia di professionisti europei. Molti lavoratori digitali scelgono di trasferirsi temporaneamente in Italia per combinare la produttività lavorativa con un'alta qualità della vita.
+Grazie alla diffusione della fibra ottica anche nei centri storici più piccoli, partecipare a riunioni internazionali in videoconferenza da una piazza toscana o siciliana è diventato semplice ed efficiente. Tuttavia, gli esperti sottolineano l'importanza di mantenere un equilibrio sano tra vita professionale e tempo libero.`,
+    glossary: [
+      { word: "abitudini", translation: "habits / habitudes", phonetic: "/a.biˈtu.di.ni/" },
+      { word: "equilibrio", translation: "balance / équilibre", phonetic: "/e.kwiˈli.brjo/" }
+    ],
+    questions: [
+      {
+        id: "q-it-3-1",
+        question: "Che cosa ha reso possibile lavorare facilmente anche nei piccoli centri storici?",
+        options: [
+          "La diffusione della fibra ottica",
+          "L'assenza di riunioni internazionali",
+          "I biglietti gratuiti dei musei"
+        ],
+        correctIndex: 0,
+        explanation: "Il testo afferma: 'Grazie alla diffusione della fibra ottica anche nei centri storici più piccoli...'."
+      }
+    ]
+  }
+];
+
+function normalizeReadingItem(item) {
+  const vocabObj = {};
+  if (item.vocabulary && typeof item.vocabulary === "object" && !Array.isArray(item.vocabulary)) {
+    Object.assign(vocabObj, item.vocabulary);
+  } else if (Array.isArray(item.glossary)) {
+    item.glossary.forEach((g) => {
+      if (g?.word) {
+        vocabObj[g.word] = {
+          english: g.translation || "",
+          article: null,
+          plural: g.phonetic || null
+        };
+      }
+    });
+  }
+
+  return {
+    ...item,
+    englishTitle: item.englishTitle || item.summary || item.title,
+    category: item.category || "Graded Reading",
+    estimatedReadTime: item.estimatedReadTime || `${item.estimatedMinutes || 3} min`,
+    content: item.content || item.text || "",
+    vocabulary: vocabObj,
+    questions: (item.questions || []).map((q) => ({
+      ...q,
+      correctIndex:
+        typeof q.correctIndex === "number"
+          ? q.correctIndex
+          : (typeof q.correctAnswer === "number" ? q.correctAnswer : 0)
+    }))
+  };
+}
+
 export const READING_BY_LANGUAGE = {
   de: germanReadingTexts,
   en: englishReadingTexts,
   es: spanishReadingTexts,
   fr: frenchReadingTexts,
   ar: arabicReadingTexts,
-  it: frenchReadingTexts // fallback to romance graded texts
+  it: italianReadingTexts
 };
 
 /**
- * Returns reading texts for given target language
+ * Returns normalized reading texts for given target language
  */
 export function getReadingTextsByLanguage(languageId = "de") {
   const norm = (languageId || "de").toLowerCase().trim();
-  return READING_BY_LANGUAGE[norm] || READING_BY_LANGUAGE.de;
+  const pool = READING_BY_LANGUAGE[norm] || READING_BY_LANGUAGE.de;
+  if (norm === "de") return pool;
+  return pool.map(normalizeReadingItem);
 }

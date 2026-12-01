@@ -119,7 +119,7 @@ export function RewriteParagraphCard({ originalText = "", level = "A1" }) {
           rows={3}
           value={rewriteText}
           onChange={(e) => setRewriteText(e.target.value)}
-          placeholder="Schreibe hier deinen verbesserten Absatz auf Deutsch..."
+          placeholder="Write your improved paragraph here..."
           className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-amber-300/80 dark:border-amber-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed shadow-2xs"
         />
 

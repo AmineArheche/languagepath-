@@ -17,10 +17,18 @@ import { useProgress } from "../../context/ProgressContext";
 import { useExercise } from "../../context/ExerciseContext";
 
 export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence }) {
-  const { recordReadingCompletion, getReadingScore, recordError } = useProgress();
+  const { recordReadingCompletion, getReadingScore, recordError, activeTargetLanguage } = useProgress();
   const exerciseState = useExercise();
   const updateExerciseContext = exerciseState?.updateExerciseContext;
-  const { speak } = useSpeech({ lang: "de-DE", rate: 0.9 });
+  const speechLangMap = {
+    de: "de-DE",
+    es: "es-ES",
+    fr: "fr-FR",
+    en: "en-US",
+    it: "it-IT",
+    ar: "ar-SA"
+  };
+  const { speak } = useSpeech({ lang: speechLangMap[activeTargetLanguage] || "de-DE", rate: 0.9 });
 
   const questions = readingText?.questions || [];
   const textId = readingText?.id;
@@ -288,13 +296,13 @@ export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence 
                     <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs sm:text-sm text-rose-900 dark:text-rose-200 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
                         <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                        <span>Warum "{q.options[selectedOpt]}" falsch ist (Distractor Rationale):</span>
+                        <span>Why "{q.options[selectedOpt]}" is incorrect (Distractor Rationale):</span>
                       </div>
                       <p className="pl-5 text-slate-700 dark:text-slate-300 leading-relaxed">
                         {q.distractorRationale?.[selectedOpt] ||
                           q.distractorRationale?.[String(selectedOpt)] ||
                           q.distractorRationale?.[q.options[selectedOpt]] ||
-                          "Diese Option widerspricht den Tatsachen im Lesetext."}
+                          "This option does not match the details stated in the reading passage."}
                       </p>
                     </div>
                   )}
@@ -304,7 +312,7 @@ export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence 
                       <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>
-                          Richtige Antwort ({String.fromCharCode(65 + q.correctIndex)}: "{q.options[q.correctIndex]}"):
+                          Correct Answer ({String.fromCharCode(65 + q.correctIndex)}: "{q.options[q.correctIndex]}"):
                         </span>
                       </div>
                       {q.evidence && (
@@ -314,7 +322,7 @@ export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence 
                           className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 underline hover:no-underline flex items-center gap-1 shrink-0"
                         >
                           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                          Beleg im Text hervorheben
+                          Highlight evidence
                         </button>
                       )}
                     </div>
@@ -323,7 +331,7 @@ export function ReadingQuiz({ readingText, onQuizCompleted, onHighlightEvidence 
                     </p>
                     {q.evidence?.text && (
                       <p className="pl-5 text-[11px] italic text-slate-500 dark:text-slate-400">
-                        Textbeleg: "{q.evidence.text}"
+                        Evidence: "{q.evidence.text}"
                       </p>
                     )}
                   </div>

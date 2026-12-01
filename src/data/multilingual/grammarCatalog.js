@@ -229,8 +229,61 @@ export const italianGrammar = [
     options: ["Lo", "Il", "La", "L'"],
     correctAnswer: 0,
     explanation: "Davanti a 's' impura (s + consonante come 'st'), si usa l'articolo determinativo 'Lo'."
+  },
+  {
+    id: "g-it-003",
+    topic: "Preposizioni Articolate",
+    level: "A2",
+    instruction: "Unisci la preposizione 'di' + l'articolo 'il' correttamente.",
+    sentence: "Il libro _____ professore è sulla scrivania.",
+    options: ["del", "dal", "nel", "sul"],
+    correctAnswer: 0,
+    explanation: "'di' + 'il' forma la preposizione articolata 'del' (possessione)."
+  },
+  {
+    id: "g-it-004",
+    topic: "Congiuntivo Presente",
+    level: "B1",
+    instruction: "Completa la frase con il congiuntivo presente dopo 'penso che'.",
+    sentence: "Penso che Marco _____ molto simpatico.",
+    options: ["sia", "è", "sarà", "fosse"],
+    correctAnswer: 0,
+    explanation: "I verbi di opinione come 'pensare che' richiedono il modo congiuntivo -> 'sia'."
+  },
+  {
+    id: "g-it-005",
+    topic: "Periodo Ipotetico",
+    level: "B2",
+    instruction: "Scegli la forma corretta per un'ipotesi irreale nel presente.",
+    sentence: "Se _____ più tempo libero, studierei anche il pianoforte.",
+    options: ["avessi", "ho", "avrei", "abbia"],
+    correctAnswer: 0,
+    explanation: "Nel periodo ipotetico della possibilità (2° tipo): Se + congiuntivo imperfetto ('avessi') + condizionale presente."
   }
 ];
+
+function normalizeGrammarItem(item) {
+  if (item.type && typeof item.correctAnswer === "string" && item.prompt) {
+    return item;
+  }
+  const options = Array.isArray(item.options) ? item.options : [];
+  const resolvedAnswer =
+    typeof item.correctAnswer === "number" && options[item.correctAnswer] !== undefined
+      ? options[item.correctAnswer]
+      : String(item.correctAnswer ?? options[0] ?? "");
+
+  return {
+    ...item,
+    type: item.type || "fill-blank",
+    topic: item.topic || "grammar",
+    topicLabel: item.topicLabel || item.topic || "Grammar Practice",
+    level: item.level || "A1",
+    prompt: item.prompt || item.sentence || item.instruction || "",
+    options,
+    correctAnswer: resolvedAnswer,
+    explanation: item.explanation || item.instruction || ""
+  };
+}
 
 export const GRAMMAR_BY_LANGUAGE = {
   de: germanGrammar,
@@ -242,9 +295,11 @@ export const GRAMMAR_BY_LANGUAGE = {
 };
 
 /**
- * Returns grammar exercises for given target language
+ * Returns normalized grammar exercises compatible with GrammarExerciseRunner for given target language
  */
 export function getGrammarByLanguage(languageId = "de") {
   const norm = (languageId || "de").toLowerCase().trim();
-  return GRAMMAR_BY_LANGUAGE[norm] || GRAMMAR_BY_LANGUAGE.de;
+  const list = GRAMMAR_BY_LANGUAGE[norm] || GRAMMAR_BY_LANGUAGE.de;
+  if (norm === "de") return list;
+  return list.map(normalizeGrammarItem);
 }

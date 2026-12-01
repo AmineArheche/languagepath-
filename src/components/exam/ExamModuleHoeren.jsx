@@ -18,8 +18,12 @@ import { useSpeech } from "../../hooks/useSpeech";
 import { Button } from "../common/Button";
 import { splitGermanSentences } from "../../utils/textFormatting";
 import { useExercise } from "../../context/ExerciseContext";
+import { useProgress } from "../../context/ProgressContext";
 
 export function ExamModuleHoeren({ moduleData, answers = {}, onAnswerChange, isSubmitted }) {
+  const { activeTargetLanguage } = useProgress?.() || {};
+  const bcpMap = { de: "de-DE", en: "en-US", es: "es-ES", fr: "fr-FR", it: "it-IT", ar: "ar-SA" };
+  const speechCode = bcpMap[activeTargetLanguage] || "de-DE";
   const exerciseState = useExercise();
   const registerExerciseContext = exerciseState?.registerExerciseContext;
   const clearExerciseContext = exerciseState?.clearExerciseContext;
@@ -33,7 +37,7 @@ export function ExamModuleHoeren({ moduleData, answers = {}, onAnswerChange, isS
   const [showVoiceTip, setShowVoiceTip] = useState(false);
 
   const { speak, stop, isSpeaking, hasGermanVoice, voiceSetupTip } = useSpeech({
-    lang: "de-DE",
+    lang: speechCode,
     rate: playbackSpeed
   });
 

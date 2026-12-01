@@ -11,7 +11,16 @@ import { useExercise } from "../../context/ExerciseContext";
 import { playSound } from "../../utils/soundEffects";
 
 export function GrammarExerciseRunner({ exercises = [], onFinish, title = "Grammar Practice" }) {
-  const { recordGrammarAttempt, recordError } = useProgress();
+  const { recordGrammarAttempt, recordError, activeTargetLanguage } = useProgress();
+  const feedbackMap = {
+    de: { ok: "Richtig! (Correct)", no: "Falsch (Incorrect)" },
+    es: { ok: "¡Correcto!", no: "Incorrecto" },
+    fr: { ok: "Parfait ! (Correct)", no: "Incorrect" },
+    it: { ok: "Perfetto! (Corretto)", no: "Sbagliato (Incorrect)" },
+    en: { ok: "Correct!", no: "Incorrect" },
+    ar: { ok: "صحيح! (أحسنت)", no: "غير صحيح" }
+  };
+  const fb = feedbackMap[activeTargetLanguage] || feedbackMap.en;
   const exerciseState = useExercise();
   const registerExerciseContext = exerciseState?.registerExerciseContext;
   const clearExerciseContext = exerciseState?.clearExerciseContext;
@@ -231,12 +240,12 @@ export function GrammarExerciseRunner({ exercises = [], onFinish, title = "Gramm
                 {isCorrect ? (
                   <>
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    <span>Richtig! (Correct)</span>
+                    <span>{fb.ok}</span>
                   </>
                 ) : (
                   <>
                     <XCircle className="w-5 h-5 text-rose-600" />
-                    <span>Falsch (Incorrect)</span>
+                    <span>{fb.no}</span>
                   </>
                 )}
               </div>

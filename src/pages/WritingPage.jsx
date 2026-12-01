@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   WRITING_TASKS,
+  getWritingTasksByLanguage,
   evaluateWriting,
   getHigherLevel
 } from "../services/aiWritingService";
@@ -58,10 +59,17 @@ export function WritingPage() {
 
   const [activeTab, setActiveTab] = useState("write"); // "write" | "history"
 
-  // Current selected task
-  const currentTasks = WRITING_TASKS[level] || WRITING_TASKS.A1;
-  const [selectedTaskId, setSelectedTaskId] = useState(currentTasks[0].id);
+  // Current selected task adapted to selected language
+  const currentTasks = getWritingTasksByLanguage(activeTargetLanguage, level) || WRITING_TASKS[level] || WRITING_TASKS.A1;
+  const [selectedTaskId, setSelectedTaskId] = useState(currentTasks[0]?.id);
   const selectedTask = currentTasks.find((t) => t.id === selectedTaskId) || currentTasks[0];
+
+  useEffect(() => {
+    if (currentTasks[0] && !currentTasks.some((t) => t.id === selectedTaskId)) {
+      setSelectedTaskId(currentTasks[0].id);
+      setEvaluationResult(null);
+    }
+  }, [activeTargetLanguage, level, currentTasks, selectedTaskId]);
 
   const [userText, setUserText] = useState("");
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -290,7 +298,7 @@ export function WritingPage() {
                 No Past Submissions Yet
               </h3>
               <p className="text-xs text-slate-400 mt-1 mb-4">
-                Pick a writing prompt and submit your first German text to track your progress over time!
+                Pick a writing prompt and submit your first {langName} text to track your progress over time!
               </p>
               <Button variant="primary" onClick={() => setActiveTab("write")}>
                 Start Writing Now
@@ -415,7 +423,7 @@ export function WritingPage() {
               {selectedTask.hints && (
                 <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
                   <span className="font-bold text-[11px] uppercase tracking-wider block mb-1">
-                    Helpful German Phrases to Include:
+                    Helpful {langName} Phrases to Include:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedTask.hints.map((hint, i) => (
@@ -434,7 +442,7 @@ export function WritingPage() {
               {selectedTask.requiredPoints && (
                 <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
                   <span className="font-bold text-[11px] uppercase tracking-wider block mb-1 text-amber-900 dark:text-amber-200">
-                    Required Task Points (Leitpunkte):
+                    Required Task Points:
                   </span>
                   <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-700 dark:text-slate-300 font-medium pl-1">
                     {selectedTask.requiredPoints.map((pt, i) => (
@@ -485,7 +493,7 @@ export function WritingPage() {
           >
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Your German Text (Schreibe hier auf Deutsch):
+                Your {langName} Text:
               </label>
               <div className="text-xs font-bold text-slate-400 flex items-center gap-2">
                 <span>{wordCount} Words</span>
@@ -500,7 +508,7 @@ export function WritingPage() {
               required
               value={userText}
               onChange={(e) => setUserText(e.target.value)}
-              placeholder={`Write your German text for "${selectedTask.title}" here...\n\nExample starter: ${selectedTask.hints?.[0] || "Sehr geehrte..."}`}
+              placeholder={`Write your ${langName} text for "${selectedTask.title}" here...\n\nExample starter: ${selectedTask.hints?.[0] || ""}`}
               className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
             />
 

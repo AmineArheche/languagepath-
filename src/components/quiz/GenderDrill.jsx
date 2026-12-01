@@ -10,7 +10,9 @@ import { playSound } from "../../utils/soundEffects";
 import { Modal } from "../common/Modal";
 
 export function GenderDrill() {
-  const { progress, recordGenderDrillScore, recordError, drillConfig, activeTargetLanguage } = useProgress();
+  const { progress, recordGenderDrillScore, recordError, drillConfig, activeTargetLanguage, activeCurriculum } = useProgress();
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
+  const langName = activeCurriculum?.languageName || "German";
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -168,7 +170,7 @@ export function GenderDrill() {
             Final Score: {score} Points
           </p>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">
-            You've built stronger intuition for German gender patterns!
+            You've built stronger intuition for {langName} patterns!
           </p>
           <Button variant="primary" onClick={resetGame} icon={RotateCcw}>
             Play Again
@@ -187,7 +189,7 @@ export function GenderDrill() {
               {currentItem.word}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-              meaning: <span className="font-semibold italic">"{currentItem.english}"</span>
+              meaning: <span className="font-semibold italic">"{currentItem.translation || currentItem.english || ""}"</span>
               {currentItem.plural && currentItem.plural !== "-" && (
                 <span className="ml-2 text-xs">({currentItem.plural})</span>
               )}
@@ -208,13 +210,13 @@ export function GenderDrill() {
                 }`}
               >
                 <div className="text-base font-extrabold mb-1">
-                  {lastAnswer.isCorrect ? "Richtig! ✓" : "Falsch! ✕"} It's{" "}
+                  {lastAnswer.isCorrect ? "Correct! ✓" : "Oops! ✕"} It's{" "}
                   <span className="uppercase underline font-mono">{lastAnswer.correctGender}</span>{" "}
                   {currentItem.word}
                 </div>
 
                 {/* Suffix Rule or Semantic Tip */}
-                {lastAnswer.suffixAnalysis && lastAnswer.suffixAnalysis.rule ? (
+                {isGerman && lastAnswer.suffixAnalysis && lastAnswer.suffixAnalysis.rule ? (
                   <div className="mt-3 p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-left space-y-2 text-slate-800 dark:text-slate-200">
                     <div className="flex items-center justify-between flex-wrap gap-1">
                       <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-white uppercase tracking-wider">
@@ -299,7 +301,7 @@ export function GenderDrill() {
       <Modal
         isOpen={showRulesModal}
         onClose={() => setShowRulesModal(false)}
-        title="German Gender Rules & Suffix Reference"
+        title={`${langName} Article & Gender Rules Reference`}
       >
         <div className="space-y-6 text-sm text-slate-600 dark:text-slate-300 max-h-[70vh] overflow-y-auto pr-1">
           {/* Section 1: Standard Ending Suffix Rules */}

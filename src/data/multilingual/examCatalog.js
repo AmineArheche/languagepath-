@@ -11,6 +11,9 @@
  */
 
 import { EXAM_INSTITUTIONS as germanInstitutions, EXAMS as germanExams } from "../exams/index";
+import { getReadingTextsByLanguage } from "./readingCatalog.js";
+import { WRITING_TASKS_BY_LANGUAGE } from "./writingTasksCatalog.js";
+import { SPEAKING_TASKS_BY_LANGUAGE } from "./speakingAndContrastCatalog.js";
 
 export const englishExamInstitutions = [
   { id: "ielts", name: "IELTS Academic", label: "IELTS Certification", defaultLevels: ["B1", "B2", "C1"] },
@@ -204,12 +207,131 @@ export const EXAM_SYSTEMS_BY_LANGUAGE = {
   },
   it: {
     institutions: [
-      { id: "celi", name: "Università per Stranieri di Perugia", label: "CELI Certificato di Conoscenza della Lingua Italiana", defaultLevels: ["A1", "A2", "B1", "B2"] }
+      { id: "celi", name: "Università per Stranieri di Perugia", label: "CELI Certificato di Conoscenza della Lingua Italiana", defaultLevels: ["A1", "A2", "B1", "B2"] },
+      { id: "cils", name: "Università per Stranieri di Siena", label: "CILS Certificazione di Italiano come Lingua Straniera", defaultLevels: ["A1", "A2", "B1", "B2"] }
     ],
-    exams: {},
+    exams: {
+      celi: {
+        id: "celi",
+        name: "Certificazione CELI",
+        institution: "Università per Stranieri di Perugia",
+        source: "https://www.cvcl.it",
+        verified: true,
+        description: "Certificato ufficiale di conoscenza della lingua italiana riconosciuto dal Ministero degli Affari Esteri."
+      }
+    },
     defaultInstitution: "celi"
   }
 };
+
+function buildInteractiveModules(normLang, normLvl, baseModules = []) {
+  const readingTexts = getReadingTextsByLanguage(normLang);
+  const readingText = readingTexts.find((r) => r.level === normLvl) || readingTexts[0];
+  const altReading = readingTexts.find((r) => r.id !== readingText?.id) || readingText;
+
+  const writingPool = WRITING_TASKS_BY_LANGUAGE[normLang];
+  const writingTasks = (writingPool && (writingPool[normLvl] || writingPool.A1 || Object.values(writingPool)[0])) || [];
+
+  const speakingPool = SPEAKING_TASKS_BY_LANGUAGE[normLang];
+  const speakingTasks = (speakingPool && (speakingPool[normLvl] || speakingPool.A1 || Object.values(speakingPool)[0])) || [];
+
+  const labelByTask = {
+    reading: baseModules.find((m) => m.taskType === "reading" || m.id === "reading")?.name || "Reading Comprehension",
+    listening: baseModules.find((m) => m.taskType === "listening" || m.id === "listening")?.name || "Listening Comprehension",
+    writing: baseModules.find((m) => m.taskType === "writing" || m.id === "writing")?.name || "Written Expression",
+    speaking: baseModules.find((m) => m.taskType === "speaking" || m.id === "speaking")?.name || "Oral Expression"
+  };
+
+  return [
+    {
+      id: "lesen",
+      taskType: "reading",
+      title: labelByTask.reading,
+      name: labelByTask.reading,
+      durationMinutes: baseModules.find((m) => m.taskType === "reading")?.durationMinutes || 45,
+      points: baseModules.find((m) => m.taskType === "reading")?.totalPoints || 25,
+      totalPoints: baseModules.find((m) => m.taskType === "reading")?.totalPoints || 25,
+      description: readingText?.summary || `Comprehension passages and questions for Level ${normLvl}.`,
+      parts: readingText
+        ? [
+            {
+              title: readingText.title,
+              instructions: "Read the text carefully and answer the comprehension questions below.",
+              text: readingText.content || readingText.text || "",
+              questions: (readingText.questions || []).map((q, idx) => ({
+                id: q.id || `ex-read-${idx}`,
+                question: q.question,
+                options: q.options || [],
+                correctAnswer: typeof q.correctIndex === "number" ? q.correctIndex : (q.correctAnswer ?? 0)
+              }))
+            }
+          ]
+        : []
+    },
+    {
+      id: "hoeren",
+      taskType: "listening",
+      title: labelByTask.listening,
+      name: labelByTask.listening,
+      durationMinutes: baseModules.find((m) => m.taskType === "listening")?.durationMinutes || 30,
+      points: baseModules.find((m) => m.taskType === "listening")?.totalPoints || 25,
+      totalPoints: baseModules.find((m) => m.taskType === "listening")?.totalPoints || 25,
+      description: "Listen to the spoken passage using native synthesis and select the correct answer.",
+      parts: altReading
+        ? [
+            {
+              id: `hoeren-part-${altReading.id}`,
+              title: `Audio Section: ${altReading.title}`,
+              instructions: "Press Play to listen (up to 2 replays during timed simulation) and answer below.",
+              maxReplays: 2,
+              audioScript: altReading.content || altReading.text || "",
+              questions: (altReading.questions || []).map((q, idx) => ({
+                id: `ex-listen-${q.id || idx}`,
+                question: q.question,
+                options: q.options || [],
+                correctAnswer: typeof q.correctIndex === "number" ? q.correctIndex : (q.correctAnswer ?? 0)
+              }))
+            }
+          ]
+        : []
+    },
+    {
+      id: "schreiben",
+      taskType: "writing",
+      title: labelByTask.writing,
+      name: labelByTask.writing,
+      durationMinutes: baseModules.find((m) => m.taskType === "writing")?.durationMinutes || 45,
+      points: baseModules.find((m) => m.taskType === "writing")?.totalPoints || 25,
+      totalPoints: baseModules.find((m) => m.taskType === "writing")?.totalPoints || 25,
+      description: "Compose a structured written response covering all required points.",
+      tasks: writingTasks.map((t) => ({
+        id: t.id,
+        title: t.title,
+        instructions: t.prompt,
+        suggestedWordCount: parseInt(String(t.targetWords || "40").match(/\d+/)?.[0] || "40", 10),
+        promptBulletPoints: t.requiredPoints || []
+      }))
+    },
+    {
+      id: "sprechen",
+      taskType: "speaking",
+      title: labelByTask.speaking,
+      name: labelByTask.speaking,
+      durationMinutes: baseModules.find((m) => m.taskType === "speaking")?.durationMinutes || 15,
+      points: baseModules.find((m) => m.taskType === "speaking")?.totalPoints || 25,
+      totalPoints: baseModules.find((m) => m.taskType === "speaking")?.totalPoints || 25,
+      description: "Practice oral exam prompts, self-introduction, and spontaneous responses.",
+      parts: speakingTasks.map((t, idx) => ({
+        partNumber: idx + 1,
+        title: t.title,
+        promptAudio: t.promptAudio,
+        guidelines: t.guidelines || [],
+        modelAnswer: t.modelAnswer || "",
+        partnerResponse: t.partnerResponse || ""
+      }))
+    }
+  ];
+}
 
 /**
  * Returns exam institutions for given target language
@@ -221,17 +343,17 @@ export function getExamInstitutionsByLanguage(languageId = "de") {
 }
 
 /**
- * Returns exam config for language, institution and level
+ * Returns complete interactive exam config for language, institution and level
  */
 export function getExamByLanguage(languageId = "de", institutionId = "", level = "A1") {
   const normLang = (languageId || "de").toLowerCase().trim();
   const sys = EXAM_SYSTEMS_BY_LANGUAGE[normLang] || EXAM_SYSTEMS_BY_LANGUAGE.de;
   const instId = institutionId || sys.defaultInstitution;
+  const normLvl = (level || "A1").toUpperCase().trim();
 
   // If language is German, delegate to getExam in exams/index
   if (normLang === "de") {
     const exam = germanExams[instId] || germanExams.goethe;
-    const normLvl = (level || "A1").toUpperCase().trim();
     const levelConfig = exam.levels[normLvl] || exam.levels.B1 || Object.values(exam.levels)[0];
     return {
       examMeta: {
@@ -247,48 +369,36 @@ export function getExamByLanguage(languageId = "de", institutionId = "", level =
   }
 
   const exam = (sys.exams && sys.exams[instId]) || Object.values(sys.exams || {})[0];
-  if (!exam) {
-    return {
-      examMeta: {
-        id: instId,
-        name: `${instId.toUpperCase()} Certification Exam`,
-        institution: "Official Examining Body",
-        source: "",
-        verified: true,
-        description: `Official proficiency exam for ${normLang.toUpperCase()}.`
-      },
-      level,
-      passingScore: 60,
-      maxScore: 100,
-      modules: [
-        { id: "reading", name: "Reading Comprehension", durationMinutes: 45, totalPoints: 25, taskType: "reading" },
-        { id: "listening", name: "Listening Comprehension", durationMinutes: 30, totalPoints: 25, taskType: "listening" },
-        { id: "writing", name: "Writing Expression", durationMinutes: 45, totalPoints: 25, taskType: "writing" },
-        { id: "speaking", name: "Oral Interview", durationMinutes: 15, totalPoints: 25, taskType: "speaking" }
-      ]
-    };
-  }
-
-  const normLvl = (level || "A1").toUpperCase().trim();
-  const levelConfig = (exam.levels && (exam.levels[normLvl] || Object.values(exam.levels)[0])) || {
-    level,
+  const levelConfig = (exam?.levels && (exam.levels[normLvl] || Object.values(exam.levels)[0])) || {
+    level: normLvl,
     passingScore: 60,
     maxScore: 100,
-    modules: [
-      { id: "reading", name: "Reading", durationMinutes: 45, totalPoints: 25, taskType: "reading" },
-      { id: "listening", name: "Listening", durationMinutes: 30, totalPoints: 25, taskType: "listening" }
-    ]
+    modules: []
   };
+
+  const modules = buildInteractiveModules(normLang, normLvl, levelConfig.modules || []);
+  const instMeta = sys.institutions?.find((i) => i.id === instId) || sys.institutions?.[0];
 
   return {
     examMeta: {
-      id: exam.id,
-      name: exam.name,
-      institution: exam.institution,
-      source: exam.source,
-      verified: exam.verified,
-      description: exam.description
+      id: exam?.id || instId,
+      name: exam?.name || instMeta?.label || `${instId.toUpperCase()} Official Exam`,
+      institution: exam?.institution || instMeta?.name || "Official Examining Body",
+      source: exam?.source || "",
+      verified: true,
+      description: exam?.description || `Official CEFR proficiency simulation for ${normLang.toUpperCase()}.`
     },
-    ...levelConfig
+    level: normLvl,
+    totalDurationMinutes: modules.reduce((sum, m) => sum + (m.durationMinutes || 30), 0),
+    passRules: {
+      type: "overall_percentage",
+      minPercentage: 60,
+      passScore: levelConfig.passingScore || 60,
+      maxScore: levelConfig.maxScore || 100,
+      ruleDescription: `At least ${levelConfig.passingScore || 60}% overall required to pass.`
+    },
+    passingScore: levelConfig.passingScore || 60,
+    maxScore: levelConfig.maxScore || 100,
+    modules
   };
 }

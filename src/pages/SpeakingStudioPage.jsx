@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import examMockData from "../data/examMockData.json";
 import { ExamModuleSprechen } from "../components/exam/ExamModuleSprechen";
-import { SPEAKING_TASKS } from "../services/aiSpeakingService";
+import { SPEAKING_TASKS, getSpeakingTasksByLanguage } from "../services/aiSpeakingService";
+import { EXTRA_REDEMITTEL_BY_LANG } from "../data/multilingual/speakingAndContrastCatalog";
 import { getRubric, SPEAKING_RUBRICS } from "../data/rubrics/index";
 import { Button } from "../components/common/Button";
 import { Card } from "../components/common/Card";
@@ -196,21 +197,27 @@ export function SpeakingStudioPage({ onNavigate }) {
     return getRubric(selectedRubric, selectedLevel, "speaking");
   }, [selectedRubric, selectedLevel]);
 
-  // Current tasks from library for selected level
+  // Current tasks from library for active language & selected level
   const drillTasks = useMemo(() => {
-    return SPEAKING_TASKS[selectedLevel] || SPEAKING_TASKS.A1;
-  }, [selectedLevel]);
+    return getSpeakingTasksByLanguage(activeTargetLanguage, selectedLevel) || SPEAKING_TASKS[selectedLevel] || SPEAKING_TASKS.A1;
+  }, [activeTargetLanguage, selectedLevel]);
 
   // Compute moduleData passed to ExamModuleSprechen
   const moduleData = useMemo(() => {
     if (activeMode === "simulation") {
-      const examMock = examMockData.find((e) => e.level === selectedLevel) || examMockData[0];
-      return (
-        examMock.modules.sprechen || {
-          title: `Mündliche Prüfung (${selectedLevel})`,
-          parts: drillTasks
-        }
-      );
+      if (!activeTargetLanguage || activeTargetLanguage === "de") {
+        const examMock = examMockData.find((e) => e.level === selectedLevel) || examMockData[0];
+        return (
+          examMock.modules.sprechen || {
+            title: `Mündliche Prüfung (${selectedLevel})`,
+            parts: drillTasks
+          }
+        );
+      }
+      return {
+        title: `${langName} Oral Exam Simulation (${selectedLevel})`,
+        parts: drillTasks.map((t, idx) => ({ ...t, partNumber: idx + 1 }))
+      };
     }
 
     if (activeMode === "drills") {
@@ -228,18 +235,18 @@ export function SpeakingStudioPage({ onNavigate }) {
       .filter(Boolean);
 
     return {
-      title: customTitle || "Freies Sprechen",
+      title: customTitle || `Free Speaking (${langName})`,
       parts: [
         {
           partNumber: 1,
-          title: customTitle || "Freies Sprechen",
+          title: customTitle || `Free Speaking (${langName})`,
           promptAudio: customPrompt,
-          guidelines: customGuidelines.length > 0 ? customGuidelines : ["Einleitung", "Hauptteil", "Fazit"],
-          modelAnswer: "Hier ist ein passender Beispielsatz für die mündliche Präsentation."
+          guidelines: customGuidelines.length > 0 ? customGuidelines : ["Introduction", "Main Arguments", "Conclusion"],
+          modelAnswer: drillTasks[0]?.modelAnswer || ""
         }
       ]
     };
-  }, [activeMode, selectedLevel, drillTasks, selectedDrillId, customTitle, customPrompt, customGuidelineInput]);
+  }, [activeMode, selectedLevel, drillTasks, selectedDrillId, customTitle, customPrompt, customGuidelineInput, activeTargetLanguage, langName]);
 
   const handleSpeakingAnswerChange = (partKey, data) => {
     if (data?.overall !== undefined) {
@@ -260,6 +267,7 @@ export function SpeakingStudioPage({ onNavigate }) {
 
   const redemittelList =
     ORAL_REDEMITTEL_BY_LANG[activeTargetLanguage]?.[selectedLevel] ||
+    EXTRA_REDEMITTEL_BY_LANG[activeTargetLanguage]?.[selectedLevel] ||
     ORAL_REDEMITTEL[selectedLevel] ||
     ORAL_REDEMITTEL.A1;
 

@@ -10,13 +10,18 @@ import {
   Award
 } from "lucide-react";
 import { GRAMMAR_CONTRASTS } from "../../data/grammarContrasts";
+import { GRAMMAR_CONTRASTS_BY_LANGUAGE } from "../../data/multilingual/speakingAndContrastCatalog";
 import { useProgress } from "../../context/ProgressContext";
 import { Button } from "../common/Button";
 import { Card } from "../common/Card";
 import { playSound } from "../../utils/soundEffects";
 
 export function GrammarContrastRunner({ onFinish }) {
-  const { recordGrammarAttempt, recordError } = useProgress();
+  const { recordGrammarAttempt, recordError, activeTargetLanguage, activeCurriculum } = useProgress();
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
+  const contrastsPool = isGerman
+    ? GRAMMAR_CONTRASTS
+    : (GRAMMAR_CONTRASTS_BY_LANGUAGE[activeTargetLanguage] || GRAMMAR_CONTRASTS);
 
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -26,12 +31,14 @@ export function GrammarContrastRunner({ onFinish }) {
   const [isFinished, setIsFinished] = useState(false);
 
   // Filter contrasts based on category
-  const filteredContrasts = GRAMMAR_CONTRASTS.filter((item) => {
+  const filteredContrasts = contrastsPool.filter((item) => {
     if (selectedCategory === "all") return true;
-    if (selectedCategory === "wechsel") return item.id.includes("wechsel");
-    if (selectedCategory === "pronouns") return item.id.includes("pronouns");
-    if (selectedCategory === "connectors") return item.id.includes("connectors");
-    return true;
+    if (isGerman) {
+      if (selectedCategory === "wechsel") return item.id.includes("wechsel");
+      if (selectedCategory === "pronouns") return item.id.includes("pronouns");
+      if (selectedCategory === "connectors") return item.id.includes("connectors");
+    }
+    return item.id === selectedCategory;
   });
 
   const currentContrast = filteredContrasts[currentIdx] || filteredContrasts[0];
@@ -108,12 +115,18 @@ export function GrammarContrastRunner({ onFinish }) {
     <div className="space-y-6">
       {/* Category Filter Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {[
-          { id: "all", label: `All Contrasts (${GRAMMAR_CONTRASTS.length})` },
-          { id: "wechsel", label: "Wechselpräpositionen & Verben" },
-          { id: "pronouns", label: "Akkusativ vs. Dativ Pronomen" },
-          { id: "connectors", label: "Satzverbinder (weil / denn / deshalb)" }
-        ].map((cat) => (
+        {(isGerman
+          ? [
+              { id: "all", label: `All Contrasts (${contrastsPool.length})` },
+              { id: "wechsel", label: "Wechselpräpositionen & Verben" },
+              { id: "pronouns", label: "Akkusativ vs. Dativ Pronomen" },
+              { id: "connectors", label: "Satzverbinder (weil / denn / deshalb)" }
+            ]
+          : [
+              { id: "all", label: `All ${activeCurriculum?.languageName || ""} Contrasts (${contrastsPool.length})` },
+              ...contrastsPool.map((c) => ({ id: c.id, label: c.title }))
+            ]
+        ).map((cat) => (
           <button
             key={cat.id}
             onClick={() => handleReset(cat.id)}
@@ -138,7 +151,7 @@ export function GrammarContrastRunner({ onFinish }) {
             Contrast Session Complete!
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-            You've practiced distinguishing minimal grammatical pairs (Akkusativ vs. Dativ, positional verbs, and clause connectors).
+            You've practiced distinguishing minimal grammatical pairs in {activeCurriculum?.languageName || "your target language"}.
           </p>
           <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">
             Total Score: {score} XP
