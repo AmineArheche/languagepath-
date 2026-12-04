@@ -19,23 +19,24 @@ import { Button } from "../common/Button";
 const TARGET_LEVELS = ["A2", "B1", "B2"];
 
 export function LevelReadinessCard({ onNavigateToExams, onNavigateToRoadmap }) {
-  const { calculateLevelReadiness, activeCurriculum } = useProgress();
+  const { calculateLevelReadiness, activeCurriculum, activeTargetLanguage } = useProgress();
   const [selectedTarget, setSelectedTarget] = useState("A2");
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
   const examName = activeCurriculum?.exam || "Official CEFR Exam";
 
   const readinessData = calculateLevelReadiness(selectedTarget);
   const { readinessScore, breakdown, currentBaseLevel, wordsCount, targetWords, details } = readinessData;
 
-  let statusLabel = "Auf gutem Weg (In Progress)";
+  let statusLabel = isGerman ? "Auf gutem Weg (In Progress)" : "In Progress";
   let statusColor = "text-sky-600 dark:text-sky-400";
   let badgeBg = "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300";
 
   if (readinessScore >= 85) {
-    statusLabel = "Prüfungsbereit (Exam Ready!) 🎉";
+    statusLabel = isGerman ? "Prüfungsbereit (Exam Ready!) 🎉" : "Exam Ready! 🎉";
     statusColor = "text-emerald-600 dark:text-emerald-400";
     badgeBg = "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
   } else if (readinessScore >= 70) {
-    statusLabel = "Fast bereit (Strong Foundation) 💪";
+    statusLabel = isGerman ? "Fast bereit (Strong Foundation) 💪" : "Strong Foundation 💪";
     statusColor = "text-amber-600 dark:text-amber-400";
     badgeBg = "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
   }

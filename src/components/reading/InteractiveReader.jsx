@@ -210,8 +210,8 @@ export function InteractiveReader({
 
   return (
     <div className="space-y-4">
-      {/* Voice Warning Banner (if no German voice detected in browser for German curriculum) */}
-      {(!activeTargetLanguage || activeTargetLanguage === "de") && !hasGermanVoice && (
+      {/* Voice Warning Banner (if no native voice detected in browser for active target language) */}
+      {!hasGermanVoice && (
         <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-bold">

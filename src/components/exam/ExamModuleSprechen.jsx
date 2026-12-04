@@ -451,7 +451,7 @@ export function ExamModuleSprechen({
                   : "bg-slate-900 border border-slate-800 text-slate-400 hover:border-rose-400"
               }`}
             >
-              Teil {idx + 1}: {p.title?.slice(0, 24)}...
+              {isGerman ? "Teil" : "Part"} {idx + 1}: {p.title?.slice(0, 24)}...
             </button>
           ))}
         </div>
@@ -465,7 +465,7 @@ export function ExamModuleSprechen({
               {currentPart?.title}
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
-              Mündliche Aufgabenstellung
+              {isGerman ? "Mündliche Aufgabenstellung" : "Oral Task Prompt"}
             </h3>
           </div>
 
@@ -477,16 +477,16 @@ export function ExamModuleSprechen({
               icon={Volume2}
               className="text-xs"
             >
-              Prüfer anhören (Examiner Prompt)
+              {isGerman ? "Prüfer anhören (Examiner Prompt)" : "Play Examiner Prompt"}
             </Button>
           )}
         </div>
 
-        {/* Guidelines / Leitpunkte */}
+        {/* Guidelines */}
         {currentPart?.guidelines && (
           <div className="space-y-2">
             <span className="text-xs font-extrabold text-slate-500 uppercase tracking-wider block">
-              Required Speaking Points (Leitpunkte):
+              {isGerman ? "Required Speaking Points (Leitpunkte):" : "Required Speaking Points:"}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {currentPart.guidelines.map((guide, gIdx) => (

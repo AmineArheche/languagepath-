@@ -119,7 +119,9 @@ export function GrammarPage() {
             Grammar Studio & Exercises
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {activeCurriculum?.languageName ? `Entraînement grammatical actif et règles clés pour le ${activeCurriculum.languageName}.` : "Maîtrisez la grammaire avec entraînement ciblé et points faibles."}
+            {activeCurriculum?.languageName
+              ? `Targeted ${activeCurriculum.languageName} grammar drills, interleaved practice, and weak-spot review.`
+              : "Master grammar with targeted drills, interleaved practice, and weak-spot review."}
           </p>
         </div>
 

@@ -74,7 +74,7 @@ export function formatCategoryRationale(category, lang = null) {
   } catch {
     // fallback
   }
-  return "Review the relevant German grammar rule.";
+  return "Review the relevant grammar rule.";
 }
 
 /**

@@ -1,7 +1,10 @@
 import React from "react";
 import { BookOpen, CheckCircle2, XCircle, FileText, Check } from "lucide-react";
+import { useProgress } from "../../context/ProgressContext";
 
 export function ExamModuleLesen({ moduleData, answers = {}, onAnswerChange, isSubmitted }) {
+  const { activeTargetLanguage } = useProgress?.() || {};
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
   if (!moduleData) return null;
 
   return (
@@ -13,7 +16,7 @@ export function ExamModuleLesen({ moduleData, answers = {}, onAnswerChange, isSu
         </div>
         <div>
           <h3 className="font-bold text-slate-900 dark:text-white text-base">
-            {moduleData.title} • {moduleData.points} Punkte
+            {moduleData.title} • {moduleData.points} {isGerman ? "Punkte" : "pts"}
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
             {moduleData.description}
@@ -48,7 +51,7 @@ export function ExamModuleLesen({ moduleData, answers = {}, onAnswerChange, isSu
           {part.situation && (
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm font-medium text-sky-900 dark:text-sky-200">
-                <span className="font-bold">Ihre Situation:</span> {part.situation}
+                <span className="font-bold">{isGerman ? "Ihre Situation:" : "Situation:"}</span> {part.situation}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {part.options?.map((opt, oIdx) => (

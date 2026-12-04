@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "../common/Button";
 import { playSound } from "../../utils/soundEffects";
+import { useProgress } from "../../context/ProgressContext";
 
 const MODULE_ICONS = {
   lesen: BookOpen,
@@ -34,6 +35,9 @@ const MODULE_ICONS = {
 };
 
 export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
+  const { activeTargetLanguage } = useProgress?.() || {};
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
+
   const {
     totalScore,
     maxScore = 100,
@@ -75,16 +79,30 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-black uppercase tracking-wider">
             <Award className="w-4 h-4" />
             <span>
-              {institution || exam?.institution || "Offizielle"} &bull; {examName || exam?.title || "Prüfung"} {exam?.level}
+              {institution || exam?.institution || (isGerman ? "Offizielle" : "Official")} &bull;{" "}
+              {examName || exam?.title || (isGerman ? "Prüfung" : "Exam")} {exam?.level}
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
-            {passed ? "HERZLICHEN GLÜCKWUNSCH!" : "LEIDER NICHT BESTANDEN"}
+            {passed
+              ? isGerman
+                ? "HERZLICHEN GLÜCKWUNSCH!"
+                : "CONGRATULATIONS!"
+              : isGerman
+              ? "LEIDER NICHT BESTANDEN"
+              : "NOT PASSED YET"}
           </h2>
 
           <p className="text-sm sm:text-base text-emerald-100 dark:text-rose-100 font-medium leading-relaxed">
-            {details || (passed ? "Sie haben die Modellprüfung erfolgreich bestanden!" : "Weiter üben!")}
+            {details ||
+              (passed
+                ? isGerman
+                  ? "Sie haben die Modellprüfung erfolgreich bestanden!"
+                  : "You successfully passed the mock examination!"
+                : isGerman
+                ? "Weiter üben!"
+                : "Keep practicing and review weak spots!")}
           </p>
 
           {/* Big Score Display */}
@@ -94,7 +112,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
                 {totalScore}
               </span>
               <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-100 mt-1 block">
-                von {maxScore} Punkten ({percentage}%)
+                {isGerman ? `von ${maxScore} Punkten (${percentage}%)` : `of ${maxScore} points (${percentage}%)`}
               </span>
             </div>
 
@@ -103,7 +121,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
                 {grade}
               </span>
               <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-100 mt-1 block">
-                Ergebnis / Prädikat
+                {isGerman ? "Ergebnis / Prädikat" : "Result / Grade"}
               </span>
             </div>
           </div>
@@ -111,29 +129,45 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-emerald-100 dark:text-rose-100">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              Bearbeitungszeit: {minutesSpent} Minuten
+              {isGerman ? `Bearbeitungszeit: ${minutesSpent} Minuten` : `Time spent: ${minutesSpent} min`}
             </span>
             <span>&bull;</span>
             <span className="flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" />
-              {passed ? "+150 XP verdient" : "+50 XP Erfahrung"}
+              {passed
+                ? isGerman
+                  ? "+150 XP verdient"
+                  : "+150 XP earned"
+                : isGerman
+                ? "+50 XP Erfahrung"
+                : "+50 XP earned"}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Dual Written / Oral Status if available (telc / ÖSD) */}
+      {/* Dual Written / Oral Status if available */}
       {writtenPart && oralPart && (
         <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 text-slate-100 space-y-3">
           <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-            Prüfungsteile im Überblick (Separate Pass-Bedingung)
+            {isGerman
+              ? "Prüfungsteile im Überblick (Separate Pass-Bedingung)"
+              : "Exam Sections Overview (Separate Pass Requirement)"}
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className={`p-4 rounded-2xl border ${writtenPart.passed ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"}`}>
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm">1. Schriftliche Prüfung</span>
+                <span className="font-extrabold text-sm">
+                  {isGerman ? "1. Schriftliche Prüfung" : "1. Written Exam"}
+                </span>
                 <span className={`text-xs font-black px-2 py-0.5 rounded-full ${writtenPart.passed ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`}>
-                  {writtenPart.passed ? "Bestanden (≥60%)" : "Nicht bestanden"}
+                  {writtenPart.passed
+                    ? isGerman
+                      ? "Bestanden (≥60%)"
+                      : "Passed (≥60%)"
+                    : isGerman
+                    ? "Nicht bestanden"
+                    : "Not passed"}
                 </span>
               </div>
               <div className="text-xl font-black mt-2">
@@ -143,9 +177,17 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
 
             <div className={`p-4 rounded-2xl border ${oralPart.passed ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"}`}>
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm">2. Mündliche Prüfung</span>
+                <span className="font-extrabold text-sm">
+                  {isGerman ? "2. Mündliche Prüfung" : "2. Oral Exam"}
+                </span>
                 <span className={`text-xs font-black px-2 py-0.5 rounded-full ${oralPart.passed ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`}>
-                  {oralPart.passed ? "Bestanden (≥60%)" : "Nicht bestanden"}
+                  {oralPart.passed
+                    ? isGerman
+                      ? "Bestanden (≥60%)"
+                      : "Passed (≥60%)"
+                    : isGerman
+                    ? "Nicht bestanden"
+                    : "Not passed"}
                 </span>
               </div>
               <div className="text-xl font-black mt-2">
@@ -159,7 +201,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
       {/* Dynamic Module Breakdown Grid */}
       <div className="space-y-4">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-          Ergebnis nach Prüfungsteilen (Module Breakdown)
+          {isGerman ? "Ergebnis nach Prüfungsteilen (Module Breakdown)" : "Module Breakdown"}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -203,7 +245,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
                 <div className="flex items-center justify-between text-xs text-slate-500">
                   <span>{pct}%</span>
                   <span className={pct >= 60 ? "text-emerald-600 font-bold" : "text-rose-500 font-bold"}>
-                    {pct >= 60 ? "Bestanden" : "Schwäche"}
+                    {pct >= 60 ? (isGerman ? "Bestanden" : "Passed") : isGerman ? "Schwäche" : "Needs Review"}
                   </span>
                 </div>
               </div>
@@ -219,7 +261,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
           onClick={onBackToExams}
           icon={ArrowLeft}
         >
-          Zurück zur Prüfungsübersicht
+          {isGerman ? "Zurück zur Prüfungsübersicht" : "Back to Exam Overview"}
         </Button>
 
         <Button
@@ -228,7 +270,7 @@ export function ExamResultsView({ exam, result, onRetake, onBackToExams }) {
           icon={RotateCcw}
           className="bg-indigo-600 hover:bg-indigo-700 text-white"
         >
-          Prüfung wiederholen
+          {isGerman ? "Prüfung wiederholen" : "Retake Exam"}
         </Button>
       </div>
     </div>

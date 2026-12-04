@@ -7,6 +7,7 @@ import {
   getRankedGermanVoices,
   rankVoiceForLanguage,
   getRankedVoicesForLanguage,
+  getVoiceSetupGuide,
   PREFERRED_VOICE_STORAGE_KEY,
   GERMAN_VOICE_SETUP_GUIDE
 } from "../src/hooks/useSpeech";
@@ -177,6 +178,17 @@ describe("Audio: User Choice Persistence & Setup Guide", () => {
     expect(platformNames.some((p) => p.includes("macOS"))).toBe(true);
     expect(platformNames.some((p) => p.includes("iOS"))).toBe(true);
     expect(platformNames.some((p) => p.includes("Android"))).toBe(true);
+  });
+
+  it("should provide language-specific voice setup guides for non-German target languages", () => {
+    const spanishGuide = getVoiceSetupGuide("es-ES");
+    expect(spanishGuide.title).toContain("Spanish (es-ES)");
+    expect(spanishGuide.message).toContain("Spanish");
+    expect(spanishGuide.platforms.length).toBeGreaterThanOrEqual(4);
+
+    const arabicGuide = getVoiceSetupGuide("ar-SA");
+    expect(arabicGuide.title).toContain("Arabic (ar-SA)");
+    expect(arabicGuide.message).toContain("Arabic");
   });
 });
 

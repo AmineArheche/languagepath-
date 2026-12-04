@@ -345,7 +345,7 @@ export function ExamPrepPage() {
                   >
                     <Icon className="w-4 h-4" />
                     <span>
-                      {mIdx + 1}. {mod.title} ({mod.points} Pkt)
+                      {mIdx + 1}. {mod.title} ({mod.points} {activeTargetLanguage === "de" ? "Pkt" : "pts"})
                     </span>
                   </button>
                 );
@@ -574,11 +574,15 @@ export function ExamPrepPage() {
                     {countdownStats.isPast
                       ? "Exam date has passed"
                       : countdownStats.isToday
-                      ? "Prüfungstag ist HEUTE! Viel Erfolg!"
-                      : `${countdownStats.daysRemaining} Tage verbleibend`}
+                      ? activeTargetLanguage === "de"
+                        ? "Prüfungstag ist HEUTE! Viel Erfolg!"
+                        : "Exam day is TODAY! Good luck!"
+                      : activeTargetLanguage === "de"
+                      ? `${countdownStats.daysRemaining} Tage verbleibend`
+                      : `${countdownStats.daysRemaining} days remaining`}
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Geplanter Termin: {countdownStats.targetDateStr}
+                    {activeTargetLanguage === "de" ? "Geplanter Termin:" : "Scheduled Date:"} {countdownStats.targetDateStr}
                   </span>
                 </div>
 
@@ -711,7 +715,7 @@ export function ExamPrepPage() {
                             <Icon className="w-4 h-4" />
                           </div>
                           <span className="text-[11px] font-black text-indigo-600 dark:text-indigo-400">
-                            {mod.points} Punkte
+                            {mod.points} {activeTargetLanguage === "de" ? "Punkte" : "pts"}
                           </span>
                         </div>
 

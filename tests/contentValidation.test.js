@@ -12,6 +12,7 @@ import {
   loadReadingTexts,
   clearContentCache
 } from "../src/data/contentLoader";
+import { getGrammarByLanguage } from "../src/data/multilingual/grammarCatalog";
 
 describe("Content Schemas & Linguistic Validation", () => {
   describe("FlashcardSchema", () => {
@@ -274,5 +275,28 @@ describe("Dynamic Content Loader", () => {
     expect(Array.isArray(a1Texts)).toBe(true);
     expect(a1Texts.length).toBeGreaterThan(0);
     expect(a1Texts.every((t) => t.level === "A1")).toBe(true);
+  });
+});
+
+describe("Multilingual Grammar Catalog Coverage (A1–B2)", () => {
+  const nonGermanLangs = ["en", "es", "fr", "ar", "it"];
+  const cefrLevels = ["A1", "A2", "B1", "B2"];
+
+  it.each(nonGermanLangs)("provides normalized grammar exercises across all CEFR levels for %s", (lang) => {
+    const items = getGrammarByLanguage(lang);
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBeGreaterThanOrEqual(8);
+
+    cefrLevels.forEach((lvl) => {
+      const levelItems = items.filter((ex) => ex.level === lvl);
+      expect(levelItems.length, `Missing ${lvl} grammar exercises for ${lang}`).toBeGreaterThan(0);
+    });
+
+    items.forEach((ex) => {
+      expect(typeof ex.correctAnswer).toBe("string");
+      expect(ex.options).toContain(ex.correctAnswer);
+      expect(ex.prompt.length).toBeGreaterThan(0);
+      expect(ex.explanation.length).toBeGreaterThan(0);
+    });
   });
 });

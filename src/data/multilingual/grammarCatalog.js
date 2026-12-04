@@ -77,6 +77,36 @@ export const englishGrammar = [
     options: ["will", "would", "had", "are"],
     correctAnswer: 0,
     explanation: "First conditional rule: If + present simple, will + base verb ('we will stay')."
+  },
+  {
+    id: "g-en-008",
+    topic: "Second Conditional",
+    level: "B1",
+    instruction: "Complete the hypothetical present/future condition.",
+    sentence: "If I _____ more free time, I would learn Italian.",
+    options: ["had", "have", "will have", "would have"],
+    correctAnswer: 0,
+    explanation: "Second conditional uses Past Simple in the 'if' clause ('If I had...') + 'would + verb'."
+  },
+  {
+    id: "g-en-009",
+    topic: "Passive Voice",
+    level: "B2",
+    instruction: "Choose the correct passive form in the past.",
+    sentence: "The new museum _____ by thousands of visitors last month.",
+    options: ["was visited", "visited", "has visited", "is visiting"],
+    correctAnswer: 0,
+    explanation: "Completed past action with focus on the recipient uses Past Simple Passive ('was visited')."
+  },
+  {
+    id: "g-en-010",
+    topic: "Inversion & Emphasis",
+    level: "B2",
+    instruction: "Choose the correct word order after a negative adverbial.",
+    sentence: "Never _____ such an inspiring concert before.",
+    options: ["have I attended", "I have attended", "I attended", "did I attended"],
+    correctAnswer: 0,
+    explanation: "Negative adverbials at the start of a sentence trigger subject-auxiliary inversion ('Never have I attended...')."
   }
 ];
 
@@ -130,6 +160,36 @@ export const spanishGrammar = [
     options: ["tengas", "tienes", "tuviste", "tendrás"],
     correctAnswer: 0,
     explanation: "'Espero que' exige el presente de subjuntivo -> 'tengas'."
+  },
+  {
+    id: "g-es-006",
+    topic: "Subjuntivo vs Indicativo",
+    level: "B1",
+    instruction: "Elige el modo correcto tras 'no creo que'.",
+    sentence: "No creo que ellos _____ razón esta vez.",
+    options: ["tengan", "tienen", "tendrán", "tenían"],
+    correctAnswer: 0,
+    explanation: "Las expresiones de duda o opinión negada ('no creo que') rigen subjuntivo -> 'tengan'."
+  },
+  {
+    id: "g-es-007",
+    topic: "Imperfecto de Subjuntivo",
+    level: "B2",
+    instruction: "Completa la oración condicional hipotética.",
+    sentence: "Si yo _____ más tiempo, viajaría por toda Latinoamérica.",
+    options: ["tuviera", "tengo", "tendría", "tenga"],
+    correctAnswer: 0,
+    explanation: "En las condicionales irreales del presente se usa 'Si + imperfecto de subjuntivo' ('tuviera') + condicional simple."
+  },
+  {
+    id: "g-es-008",
+    topic: "Conectores Concesivos",
+    level: "B2",
+    instruction: "Selecciona el conector adecuado seguido de subjuntivo para una hipótesis.",
+    sentence: "_____ llueva mañana, saldremos a caminar por el parque.",
+    options: ["Aunque", "Porque", "Ya que", "Puesto que"],
+    correctAnswer: 0,
+    explanation: "'Aunque' admite subjuntivo cuando se refiere a una circunstancia hipotética o futura ('Aunque llueva')."
   }
 ];
 
@@ -173,6 +233,46 @@ export const frenchGrammar = [
     options: ["la", "une", "de la", "du"],
     correctAnswer: 0,
     explanation: "Les verbes de goût (aimer, adorer, détester) s'emploient toujours avec l'article défini ('la musique')."
+  },
+  {
+    id: "g-fr-005",
+    topic: "Articles Définis vs Indéfinis",
+    level: "A1",
+    instruction: "Choisissez l'article partitif correct.",
+    sentence: "Le matin, je bois toujours _____ café noir.",
+    options: ["du", "de la", "des", "un"],
+    correctAnswer: 0,
+    explanation: "Pour une quantité indéterminée d'un nom masculin singulier ('café'), on utilise l'article partitif 'du'."
+  },
+  {
+    id: "g-fr-006",
+    topic: "Pronoms Y et EN",
+    level: "B1",
+    instruction: "Remplacez le complément introduit par 'de'.",
+    sentence: "Tu veux encore du pain ? Oui, j'_____ veux bien.",
+    options: ["en", "y", "le", "lui"],
+    correctAnswer: 0,
+    explanation: "Le pronom 'en' remplace un nom précédé d'un article partitif ou de la préposition 'de' ('du pain')."
+  },
+  {
+    id: "g-fr-007",
+    topic: "Subjonctif Présent",
+    level: "B2",
+    instruction: "Conjuguez le verbe après 'bien que'.",
+    sentence: "Bien qu'il _____ tard, nous avons continué la discussion.",
+    options: ["soit", "est", "sera", "était"],
+    correctAnswer: 0,
+    explanation: "La conjonction concessive 'bien que' est toujours suivie du subjonctif ('soit')."
+  },
+  {
+    id: "g-fr-008",
+    topic: "Conditionnel Passé",
+    level: "B2",
+    instruction: "Exprimez un regret dans le passé.",
+    sentence: "Si j'avais su, je _____ plus tôt.",
+    options: ["serais venu", "viendrais", "suis venu", "viendrai"],
+    correctAnswer: 0,
+    explanation: "Dans une hypothèse irréelle du passé : Si + plus-que-parfait, conditionnel passé ('serais venu')."
   }
 ];
 
@@ -206,6 +306,66 @@ export const arabicGrammar = [
     options: ["قَلَمًا", "الْقَلَمًا", "قَلَمٌ", "قَلَمٍ"],
     correctAnswer: 0,
     explanation: "مفعول به منصوب بتنوين الفتح -> 'قَلَمًا'."
+  },
+  {
+    id: "g-ar-004",
+    topic: "الجملة الفعلية والماضي والمضارع",
+    level: "A2",
+    instruction: "اختر الفعل المضارع المطابق للفاعل الجمع المؤنث.",
+    sentence: "الطَّالِبَاتُ _____ الدَّرْسَ بِاجْتِهَادٍ.",
+    options: ["يَكْتُبْنَ", "يَكْتُبُونَ", "تَكْتُبُ", "يَكْتُبُ"],
+    correctAnswer: 0,
+    explanation: "مع جمع المؤنث الغائب (هنّ / الطالبات) يتصل الفعل المضارع بنون النسوة -> 'يَكْتُبْنَ'."
+  },
+  {
+    id: "g-ar-005",
+    topic: "كان وأخواتها",
+    level: "A2",
+    instruction: "اختر خبر 'كان' المنصوب بالفتحة.",
+    sentence: "كَانَ الطَّقْسُ _____ فِي الصَّبَاحِ.",
+    options: ["جَمِيلًا", "جَمِيلٌ", "جَمِيلٍ", "الْجَمِيلُ"],
+    correctAnswer: 0,
+    explanation: "'كان' ترفع الاسم وتنصب الخبر -> 'جَمِيلًا'."
+  },
+  {
+    id: "g-ar-006",
+    topic: "إنَّ وأخواتها",
+    level: "B1",
+    instruction: "حدد اسم 'إنَّ' المنصوب.",
+    sentence: "إِنَّ _____ مُفِيدَةٌ لِلْعَقْلِ.",
+    options: ["الْقِرَاءَةَ", "الْقِرَاءَةُ", "الْقِرَاءَةِ", "قِرَاءَةٌ"],
+    correctAnswer: 0,
+    explanation: "'إنَّ' تنصب المبتدأ ويسمى اسمها وترفع الخبر -> 'الْقِرَاءَةَ'."
+  },
+  {
+    id: "g-ar-007",
+    topic: "نصب الفعل المضارع",
+    level: "B1",
+    instruction: "اختر الفعل المضارع المنصوب بعد 'أَنْ'.",
+    sentence: "أُرِيدُ أَنْ _____ اللُّغَةَ الْعَرَبِيَّةَ بِطَلَاقَةٍ.",
+    options: ["أَتَحَدَّثَ", "أَتَحَدَّثُ", "أَتَحَدَّثْ", "تَحَدَّثْتُ"],
+    correctAnswer: 0,
+    explanation: "أداة النصب 'أَنْ' تنصب الفعل المضارع بالفتحة الظاهرة -> 'أَتَحَدَّثَ'."
+  },
+  {
+    id: "g-ar-008",
+    topic: "أسلوب الشرط الجازم",
+    level: "B2",
+    instruction: "اختر فعل الشرط المجزوم بحذف حرف العلة.",
+    sentence: "مَنْ _____ فِي طَلَبِ الْعِلْمِ يَنَلْ مَرَاتِبَ عَالِيَةً.",
+    options: ["يَسْعَ", "يَسْعَى", "سَعَى", "يَسْعَوْنَ"],
+    correctAnswer: 0,
+    explanation: "الفعل المعتل الآخر يُجزم في أسلوب الشرط بحذف حرف العلة -> 'يَسْعَ'."
+  },
+  {
+    id: "g-ar-009",
+    topic: "الممنوع من الصرف",
+    level: "B2",
+    instruction: "اختر الضبط الصحيح للاسم الممنوع من الصرف المجرور.",
+    sentence: "سَافَرْتُ إِلَى _____ عَرِيقَةٍ فِي الصَّيْفِ.",
+    options: ["مَدَائِنَ", "مَدَائِنٍ", "مَدَائِنُ", "مَدَائِنًا"],
+    correctAnswer: 0,
+    explanation: "صيغة منتهى الجموع 'مَدَائِنَ' ممنوعة من الصرف وتُجر بالفتحة نيابة عن الكسرة إذا خلت من أل والإضافة."
   }
 ];
 
@@ -229,6 +389,36 @@ export const italianGrammar = [
     options: ["Lo", "Il", "La", "L'"],
     correctAnswer: 0,
     explanation: "Davanti a 's' impura (s + consonante come 'st'), si usa l'articolo determinativo 'Lo'."
+  },
+  {
+    id: "g-it-006",
+    topic: "Articoli Determinativi",
+    level: "A1",
+    instruction: "Scegli l'articolo davanti a una vocale.",
+    sentence: "_____ amico di Giulia abita a Firenze.",
+    options: ["L'", "Il", "Lo", "Un"],
+    correctAnswer: 0,
+    explanation: "Davanti a un sostantivo singolare che inizia per vocale si usa l'articolo eliso 'L''."
+  },
+  {
+    id: "g-it-007",
+    topic: "Pronomi Diretti",
+    level: "B1",
+    instruction: "Sostituisci il complemento oggetto con il pronome diretto.",
+    sentence: "Compri spesso il giornale? Sì, _____ compro ogni mattina.",
+    options: ["lo", "gli", "le", "ne"],
+    correctAnswer: 0,
+    explanation: "'il giornale' è maschile singolare ed è oggetto diretto -> pronome 'lo'."
+  },
+  {
+    id: "g-it-008",
+    topic: "Concordanza dei Tempi",
+    level: "B2",
+    instruction: "Completa la frase con il congiuntivo trapassato.",
+    sentence: "Pensavo che voi _____ già partiti per Milano.",
+    options: ["foste", "siete", "sareste", "siate"],
+    correctAnswer: 0,
+    explanation: "Con verbo principale al passato ('pensavo') e azione anteriore si usa il congiuntivo trapassato ('foste partiti')."
   },
   {
     id: "g-it-003",

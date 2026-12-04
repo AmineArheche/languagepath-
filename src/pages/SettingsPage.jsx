@@ -460,9 +460,18 @@ export function SettingsPage() {
             <span className="font-medium text-slate-500 dark:text-slate-400 me-2">
               {activeLangLabel} sentence:
             </span>
-            <GermanText className="font-bold text-amber-600 dark:text-amber-400">
-              "{sampleTestSentenceMap[activeTargetLanguage] || "Das Buch liegt auf dem Tisch."}"
-            </GermanText>
+            {activeTargetLanguage === "ar" ? (
+              <bdi
+                dir="rtl"
+                className="font-bold text-amber-600 dark:text-amber-400 [unicode-bidi:isolate] text-right"
+              >
+                "{sampleTestSentenceMap.ar}"
+              </bdi>
+            ) : (
+              <GermanText className="font-bold text-amber-600 dark:text-amber-400">
+                "{sampleTestSentenceMap[activeTargetLanguage] || "Das Buch liegt auf dem Tisch."}"
+              </GermanText>
+            )}
           </div>
 
           <div className="text-sm text-slate-700 dark:text-slate-300">

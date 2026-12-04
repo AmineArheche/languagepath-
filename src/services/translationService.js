@@ -149,7 +149,7 @@ export function getErrorCategoryDetails(category, targetLang = null) {
   return {
     label: category,
     description: "Grammar or vocabulary mistake",
-    rationale: "Review the relevant German grammar rule."
+    rationale: "Review the relevant grammar rule."
   };
 }
 

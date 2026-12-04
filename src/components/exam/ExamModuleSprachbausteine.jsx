@@ -8,6 +8,7 @@ import {
   BookOpen,
   ArrowRight
 } from "lucide-react";
+import { useProgress } from "../../context/ProgressContext";
 
 export function ExamModuleSprachbausteine({
   moduleData,
@@ -15,6 +16,8 @@ export function ExamModuleSprachbausteine({
   onAnswerChange,
   isSubmitted = false
 }) {
+  const { activeTargetLanguage } = useProgress?.() || {};
+  const isGerman = !activeTargetLanguage || activeTargetLanguage === "de";
   const [activeGapId, setActiveGapId] = useState(null);
 
   if (!moduleData || !moduleData.parts) return null;
@@ -28,11 +31,13 @@ export function ExamModuleSprachbausteine({
         </div>
         <div>
           <h3 className="font-bold text-slate-900 dark:text-white text-base">
-            {moduleData.title || "Sprachbausteine"} • {moduleData.points} Punkte
+            {moduleData.title || (isGerman ? "Sprachbausteine" : "Language Building Blocks")} • {moduleData.points} {isGerman ? "Punkte" : "pts"}
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
             {moduleData.description ||
-              "Testen Sie Grammatik und Wortschatz im authentischen Kontext (Briefe & Sachtexte)."}
+              (isGerman
+                ? "Testen Sie Grammatik und Wortschatz im authentischen Kontext (Briefe & Sachtexte)."
+                : "Test grammar and vocabulary in authentic context.")}
           </p>
         </div>
       </div>
@@ -60,7 +65,7 @@ export function ExamModuleSprachbausteine({
               {part.wordPool && (
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 w-full">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1.5">
-                    Wortauswahl-Pool (Wörter zur Zuordnung):
+                    {isGerman ? "Wortauswahl-Pool (Wörter zur Zuordnung):" : "Word Bank (Matching Options):"}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {part.wordPool.map((word, wIdx) => (
@@ -86,7 +91,7 @@ export function ExamModuleSprachbausteine({
             {/* Gap Questions Grid */}
             <div className="space-y-4 pt-2">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
-                Lücken bearbeiten &amp; Option auswählen:
+                {isGerman ? "Lücken bearbeiten & Option auswählen:" : "Fill Gaps & Choose Option:"}
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -114,7 +119,7 @@ export function ExamModuleSprachbausteine({
                             {item.gapNumber}
                           </span>
                           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                            Lücke [{item.gapNumber}]
+                            {isGerman ? "Lücke" : "Gap"} [{item.gapNumber}]
                           </span>
                         </div>
 
