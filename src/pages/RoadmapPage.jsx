@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, Trophy, BookOpen, Layers, Gamepad2, Unlock, RotateCcw, CheckCircle2, ShieldCheck, Compass } from "lucide-react";
+import { Sparkles, Trophy, BookOpen, Layers, Gamepad2, Unlock, RotateCcw, CheckCircle2, ShieldCheck, Compass, Wand2 } from "lucide-react";
 import { getAllLevels, getLevelById, getAllUnitsOrdered } from "../data/curriculum";
 import { LevelSelector } from "../components/roadmap/LevelSelector";
 import { UnitCard } from "../components/roadmap/UnitCard";
@@ -78,6 +78,13 @@ export function RoadmapPage({ onSelectLesson, onNavigate }) {
             >
               <Gamepad2 className="w-4 h-4 text-rose-300" />
               <span>{drillConfig?.title || "Entraîneur Rapide"}</span>
+            </button>
+            <button
+              onClick={() => onNavigate("hacks")}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md text-white font-bold text-xs sm:text-sm transition-all active:scale-95 border border-white/20"
+            >
+              <Wand2 className="w-4 h-4 text-amber-300" />
+              <span>Word Hacks</span>
             </button>
             <button
               onClick={() => setIsPlacementOpen(true)}

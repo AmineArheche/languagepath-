@@ -27,6 +27,7 @@ import { ConversationPage } from "./pages/ConversationPage";
 import { WritingPage } from "./pages/WritingPage";
 import { SpeakingStudioPage } from "./pages/SpeakingStudioPage";
 import { DictionaryPage } from "./pages/DictionaryPage";
+import { WordHacksPage } from "./pages/WordHacksPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { GenderDrill } from "./components/quiz/GenderDrill";
@@ -116,6 +117,8 @@ function AppContent() {
             )}
 
             {currentPage === "dictionary" && <DictionaryPage />}
+
+            {currentPage === "hacks" && <WordHacksPage />}
 
             {currentPage === "profile" && <ProfilePage onNavigate={handleNavigate} />}
 

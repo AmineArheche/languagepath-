@@ -289,6 +289,7 @@ test.describe("DeutschPath Smoke Suite", () => {
       "grammar",
       "gender",
       "dictionary",
+      "hacks",
       "profile",
       "settings"
     ];

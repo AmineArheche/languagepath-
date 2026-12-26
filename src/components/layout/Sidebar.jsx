@@ -14,7 +14,8 @@ import {
   MessageSquare,
   PenTool,
   Mic,
-  User
+  User,
+  Sparkles
 } from "lucide-react";
 import { useProgress } from "../../context/ProgressContext";
 import { getAllUnitsOrdered } from "../../data/curriculum";
@@ -112,6 +113,13 @@ export function Sidebar({ currentPage, onNavigate }) {
       icon: Gamepad2
     },
     { id: "dictionary", label: "Vocabulary Bank", description: "Search all levels", icon: BookOpen },
+    {
+      id: "hacks",
+      label: "Word Hacks",
+      description: "Cognates & Sound Shifts",
+      icon: Sparkles,
+      badge: "EASY"
+    },
     { id: "profile", label: "Mon Profil Client", description: "Multi-Langues & Progrès", icon: User },
     { id: "settings", label: "Settings & Backup", description: "Progress & preferences", icon: Settings }
   ];
