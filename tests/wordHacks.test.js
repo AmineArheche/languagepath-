@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   getWordHacksByLanguage,
-  buildWordHacksQuiz
+  buildWordHacksQuiz,
+  predictWordHack
 } from "../src/data/multilingual/wordHacksCatalog";
 
 describe("Word Hacks & Cognates Catalog", () => {
@@ -64,5 +65,35 @@ describe("Word Hacks & Cognates Catalog", () => {
         expect(q.options.length).toBeGreaterThanOrEqual(2);
       });
     });
+  });
+
+  it("predicts German, Spanish, French, and Italian cognates accurately via predictWordHack", () => {
+    const exactDe = predictWordHack("Creativity", "de");
+    expect(exactDe.matched).toBe(true);
+    expect(exactDe.exactMatch).toBe(true);
+    expect(exactDe.target).toBe("Kreativität");
+    expect(exactDe.article).toBe("die");
+
+    const shiftDe = predictWordHack("water", "de");
+    expect(shiftDe.matched).toBe(true);
+    expect(shiftDe.target).toBe("Wasser");
+    expect(shiftDe.article).toBe("das");
+
+    const ruleDe = predictWordHack("function", "de");
+    expect(ruleDe.matched).toBe(true);
+    expect(ruleDe.target).toBe("Funktion");
+    expect(ruleDe.article).toBe("die");
+
+    const ruleGeo = predictWordHack("geology", "de");
+    expect(ruleGeo.matched).toBe(true);
+    expect(ruleGeo.target).toBe("Geologie");
+
+    const ruleEs = predictWordHack("imagination", "es");
+    expect(ruleEs.matched).toBe(true);
+    expect(ruleEs.target).toBe("imaginación");
+    expect(ruleEs.article).toBe("la");
+
+    const noMatch = predictWordHack("chair", "de");
+    expect(noMatch.matched).toBe(false);
   });
 });

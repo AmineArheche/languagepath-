@@ -895,6 +895,258 @@ export function getWordHacksByLanguage(langCode = "de") {
   return MULTILINGUAL_WORD_HACKS[code] || MULTILINGUAL_WORD_HACKS.de;
 }
 
+const CONVERTER_RULES_BY_LANGUAGE = {
+  de: [
+    {
+      test: (w) => w.length > 4 && w.endsWith("ity"),
+      transform: (w) => capitalize(applyGermanStemTweaks(w.slice(0, -3) + "ität")),
+      article: "die",
+      ruleLabel: "-ity → -ität",
+      pronunciationTip: "Stress on the final '-tät' ('tayt'). Always feminine (die)."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("tion"),
+      transform: (w) => capitalize(applyGermanStemTweaks(w)),
+      article: "die",
+      ruleLabel: "-tion → -tion",
+      pronunciationTip: "Pronounced '-tsyohn'. Always feminine (die)."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ism"),
+      transform: (w) => capitalize(applyGermanStemTweaks(w.slice(0, -3) + "ismus")),
+      article: "der",
+      ruleLabel: "-ism → -ismus",
+      pronunciationTip: "Pronounced '-iss-moos'. Always masculine (der)."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ist"),
+      transform: (w) => capitalize(applyGermanStemTweaks(w)),
+      article: "der",
+      ruleLabel: "-ist → -ist",
+      pronunciationTip: "Add '-in' for feminine (die ...-in). Masculine takes der."
+    },
+    {
+      test: (w) =>
+        w.length > 4 &&
+        (w.endsWith("logy") || w.endsWith("phy") || w.endsWith("my") || w.endsWith("ry") || w.endsWith("gy")),
+      transform: (w) => capitalize(applyGermanStemTweaks(w.slice(0, -1) + "ie")),
+      article: "die",
+      ruleLabel: "-y → -ie",
+      pronunciationTip: "Final '-ie' is stressed and pronounced like a long 'ee'. Always die."
+    },
+    {
+      test: (w) => w.length > 5 && w.endsWith("ical"),
+      transform: (w) => applyGermanStemTweaks(w.slice(0, -4) + "isch"),
+      article: "adjective",
+      ruleLabel: "-ical → -isch",
+      pronunciationTip: "Pronounced like soft '-ish'. Used as an adjective."
+    },
+    {
+      test: (w) => w.length > 3 && w.endsWith("ic"),
+      transform: (w) => applyGermanStemTweaks(w.slice(0, -2) + "isch"),
+      article: "adjective",
+      ruleLabel: "-ic → -isch",
+      pronunciationTip: "Pronounced like soft '-ish'. Used as an adjective."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ive"),
+      transform: (w) => applyGermanStemTweaks(w.slice(0, -1)),
+      article: "adjective",
+      ruleLabel: "-ive → -iv",
+      pronunciationTip: "Drop the silent '-e' and pronounce '-eef'."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ous"),
+      transform: (w) => applyGermanStemTweaks(w.slice(0, -3) + "ös"),
+      article: "adjective",
+      ruleLabel: "-ous → -ös",
+      pronunciationTip: "Pronounce '-ös' with rounded lips."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ure"),
+      transform: (w) => capitalize(applyGermanStemTweaks(w.slice(0, -1))),
+      article: "die",
+      ruleLabel: "-ure → -ur",
+      pronunciationTip: "Drop the final '-e' and say '-oor'. Always die."
+    }
+  ],
+  es: [
+    {
+      test: (w) => w.length > 4 && w.endsWith("tion"),
+      transform: (w) => w.slice(0, -4) + "ción",
+      article: "la",
+      ruleLabel: "-tion → -ción",
+      pronunciationTip: "Stress on the final '-ón'. Always feminine (la)."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ity"),
+      transform: (w) => w.slice(0, -3) + "idad",
+      article: "la",
+      ruleLabel: "-ity → -idad",
+      pronunciationTip: "Soft final '-d'. Always feminine (la)."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ous"),
+      transform: (w) => w.slice(0, -3) + "oso",
+      article: "adjective",
+      ruleLabel: "-ous → -oso",
+      pronunciationTip: "Change -o to -a for feminine nouns."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ism"),
+      transform: (w) => w.slice(0, -3) + "ismo",
+      article: "el",
+      ruleLabel: "-ism → -ismo",
+      pronunciationTip: "Always masculine (el)."
+    }
+  ],
+  fr: [
+    {
+      test: (w) => w.length > 4 && w.endsWith("ity"),
+      transform: (w) => w.slice(0, -3) + "ité",
+      article: "la",
+      ruleLabel: "-ity → -ité",
+      pronunciationTip: "Final '-é' sounds like 'ay'. Always feminine (la / l')."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("tion"),
+      transform: (w) => w,
+      article: "la",
+      ruleLabel: "-tion → -tion",
+      pronunciationTip: "Nasal '-syohn'. Always feminine (la / l')."
+    },
+    {
+      test: (w) => w.length > 5 && w.endsWith("ical"),
+      transform: (w) => w.slice(0, -4) + "ique",
+      article: "adjective",
+      ruleLabel: "-ical → -ique",
+      pronunciationTip: "Pronounced '-eek'."
+    },
+    {
+      test: (w) => w.length > 3 && w.endsWith("ic"),
+      transform: (w) => w.slice(0, -2) + "ique",
+      article: "adjective",
+      ruleLabel: "-ic → -ique",
+      pronunciationTip: "Pronounced '-eek'."
+    }
+  ],
+  it: [
+    {
+      test: (w) => w.length > 4 && w.endsWith("ity"),
+      transform: (w) => w.slice(0, -3) + "ità",
+      article: "la",
+      ruleLabel: "-ity → -ità",
+      pronunciationTip: "Stress on the accented '-à'. Always feminine (la / l')."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("tion"),
+      transform: (w) => w.slice(0, -4) + "zione",
+      article: "la",
+      ruleLabel: "-tion → -zione",
+      pronunciationTip: "Pronounced '-tsyoh-neh'. Always feminine (la / l')."
+    },
+    {
+      test: (w) => w.length > 4 && w.endsWith("ous"),
+      transform: (w) => w.slice(0, -3) + "oso",
+      article: "adjective",
+      ruleLabel: "-ous → -oso",
+      pronunciationTip: "Ends in -o (masc.) or -a (fem.)."
+    }
+  ]
+};
+
+function capitalize(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function applyGermanStemTweaks(word) {
+  return word
+    .replace(/^c([aouklr])/i, "k$1")
+    .replace(/ct/gi, "kt")
+    .replace(/cc/gi, "kz");
+}
+
+/**
+ * Predicts a target-language cognate from an English word using curated examples first,
+ * then rule-based suffix conversion patterns.
+ */
+export function predictWordHack(englishInput = "", langCode = "de") {
+  const clean = (englishInput || "").trim().replace(/[^a-zA-Z-]/g, "");
+  if (!clean) return null;
+
+  const lower = clean.toLowerCase();
+  const code = (langCode || "de").toLowerCase();
+  const pack = getWordHacksByLanguage(code);
+
+  // 1. Check curated exact examples first (endings + sound shifts)
+  for (const rule of pack.endings) {
+    const hit = rule.examples.find((ex) => {
+      const candidates = ex.en.toLowerCase().split("/").map((s) => s.replace(/\(.*?\)/g, "").trim());
+      return candidates.includes(lower);
+    });
+    if (hit) {
+      return {
+        matched: true,
+        exactMatch: true,
+        input: clean,
+        target: hit.target,
+        article: hit.article || rule.gender,
+        ruleLabel: `${rule.englishEnding} → ${rule.targetEnding}`,
+        pronunciationTip: rule.pronunciationTip,
+        note: hit.note || "Verified catalog cognate"
+      };
+    }
+  }
+
+  for (const shift of pack.soundShifts) {
+    const hit = shift.examples.find((ex) => {
+      const candidates = ex.en.toLowerCase().split("/").map((s) => s.replace(/\(.*?\)/g, "").trim());
+      return candidates.includes(lower);
+    });
+    if (hit) {
+      return {
+        matched: true,
+        exactMatch: true,
+        input: clean,
+        target: hit.target,
+        article: hit.article || "",
+        ruleLabel: `${shift.englishSound} → ${shift.targetSound}`,
+        pronunciationTip: shift.ruleName,
+        note: hit.note || "Verified sound-shift cognate"
+      };
+    }
+  }
+
+  // 2. Apply suffix converter rules
+  const rules = CONVERTER_RULES_BY_LANGUAGE[code] || [];
+  for (const rule of rules) {
+    if (rule.test(lower)) {
+      return {
+        matched: true,
+        exactMatch: false,
+        input: clean,
+        target: rule.transform(lower),
+        article: rule.article,
+        ruleLabel: rule.ruleLabel,
+        pronunciationTip: rule.pronunciationTip,
+        note: "Predicted by suffix pattern (verify spelling in a dictionary for edge cases)"
+      };
+    }
+  }
+
+  return {
+    matched: false,
+    exactMatch: false,
+    input: clean,
+    target: "",
+    article: "",
+    ruleLabel: "No suffix/shift rule matched",
+    pronunciationTip: "",
+    note: "Try an English word ending in -ity, -tion, -ism, -ist, -logy, -ic, -ive, -ous, or -ure."
+  };
+}
+
 /**
  * Generates quiz questions from endings and sound shifts for the active language.
  */

@@ -9,13 +9,16 @@ import {
   CheckCircle2,
   XCircle,
   RotateCcw,
-  BookOpen
+  BookOpen,
+  BookmarkPlus,
+  Check
 } from "lucide-react";
 import { useProgress } from "../context/ProgressContext";
 import { AudioButton } from "../components/common/AudioButton";
 import {
   getWordHacksByLanguage,
-  buildWordHacksQuiz
+  buildWordHacksQuiz,
+  predictWordHack
 } from "../data/multilingual/wordHacksCatalog";
 
 const GENDER_BADGE_STYLES = {
@@ -37,7 +40,13 @@ function getGenderBadgeClass(label) {
 }
 
 export function WordHacksPage() {
-  const { activeTargetLanguage, activeCurriculum } = useProgress();
+  const {
+    activeTargetLanguage,
+    activeCurriculum,
+    activeLevel,
+    allFlashcards,
+    addCustomFlashcard
+  } = useProgress();
   const langCode = activeTargetLanguage || "de";
   const pack = useMemo(() => getWordHacksByLanguage(langCode), [langCode]);
   const quizItems = useMemo(() => buildWordHacksQuiz(langCode), [langCode]);
@@ -45,6 +54,8 @@ export function WordHacksPage() {
   const [activeTab, setActiveTab] = useState("endings"); // "endings" | "shifts" | "quiz" | "traps"
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRuleId, setSelectedRuleId] = useState("all");
+  const [converterInput, setConverterInput] = useState("");
+  const [justSavedWords, setJustSavedWords] = useState({});
 
   // Interactive Quiz State
   const [quizIndex, setQuizIndex] = useState(0);
@@ -55,11 +66,49 @@ export function WordHacksPage() {
   useEffect(() => {
     setSelectedRuleId("all");
     setSearchQuery("");
+    setConverterInput("");
+    setJustSavedWords({});
     setQuizIndex(0);
     setSelectedAnswer(null);
     setQuizScore(0);
     setQuizAnswered(0);
   }, [langCode]);
+
+  const savedFlashcardSet = useMemo(() => {
+    const set = new Set(Object.keys(justSavedWords));
+    if (Array.isArray(allFlashcards)) {
+      allFlashcards.forEach((c) => {
+        const w = (c.word || c.german || "").trim().toLowerCase();
+        if (w) set.add(w);
+      });
+    }
+    return set;
+  }, [allFlashcards, justSavedWords]);
+
+  const converterResult = useMemo(
+    () => (converterInput.trim() ? predictWordHack(converterInput, langCode) : null),
+    [converterInput, langCode]
+  );
+
+  const handleSaveToFlashcards = async ({ target, en, article, note }) => {
+    if (!target || !addCustomFlashcard) return;
+    const key = target.trim().toLowerCase();
+    if (savedFlashcardSet.has(key)) return;
+    const validArticles = ["der", "die", "das", "el", "la", "l'", "le", "il", "lo"];
+    const cleanArticle =
+      article && validArticles.includes(article.toLowerCase()) ? article : null;
+
+    setJustSavedWords((prev) => ({ ...prev, [key]: true }));
+    await addCustomFlashcard({
+      german: target,
+      english: en || target,
+      article: cleanArticle,
+      exampleDe: note ? `${cleanArticle ? `${cleanArticle} ` : ""}${target} (${note})` : "",
+      exampleEn: en || "",
+      level: activeLevel || "A1",
+      unit: `Word Hacks (${pack.languageName})`
+    });
+  };
 
   const q = searchQuery.toLowerCase().trim();
 
@@ -221,6 +270,158 @@ export function WordHacksPage() {
           ))}
         </div>
       </div>
+
+      {/* Instant Cognate Converter */}
+      {["de", "es", "fr", "it"].includes(langCode) && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-slate-900 border border-indigo-500/30 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Wand2 className="w-4 h-4 text-indigo-400" />
+              <h2 className="text-sm font-black text-white">
+                Instant English → {pack.languageName} Word Converter
+              </h2>
+            </div>
+            <span className="text-[11px] font-bold text-indigo-300">
+              Try any -ity, -tion, -ism, -ist, -ic, -ive, -ous, -ure word
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="text"
+              value={converterInput}
+              onChange={(e) => setConverterInput(e.target.value)}
+              placeholder="Type an English word (e.g., Flexibility, Motivation, Nervous, Water)..."
+              className="flex-1 px-4 py-2.5 rounded-2xl bg-slate-800/80 border border-slate-700 text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            {converterInput && (
+              <button
+                type="button"
+                onClick={() => setConverterInput("")}
+                className="px-4 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              "Flexibility",
+              "Motivation",
+              "Optimism",
+              "Logical",
+              "Creative",
+              "Nervous",
+              "Culture",
+              "Water"
+            ].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => setConverterInput(sample)}
+                className="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/40 text-[11px] font-bold text-slate-300 transition-colors"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+
+          {converterResult && (
+            <div className="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 flex flex-wrap items-center justify-between gap-3">
+              {converterResult.matched ? (
+                <>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-slate-400">
+                        {converterResult.input}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-indigo-400" />
+                      {converterResult.article && (
+                        <span
+                          className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${getGenderBadgeClass(
+                            converterResult.article
+                          )}`}
+                        >
+                          {converterResult.article}
+                        </span>
+                      )}
+                      <span className="text-lg font-black text-white">
+                        {converterResult.target}
+                      </span>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300">
+                        {converterResult.ruleLabel}
+                      </span>
+                    </div>
+                    {converterResult.pronunciationTip && (
+                      <p className="text-xs text-slate-300">
+                        {converterResult.pronunciationTip}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-amber-300/90">
+                      {converterResult.note}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <AudioButton
+                      text={
+                        converterResult.article &&
+                        ["der", "die", "das", "el", "la", "l'"].includes(
+                          converterResult.article
+                        )
+                          ? `${converterResult.article} ${converterResult.target}`
+                          : converterResult.target
+                      }
+                      size="md"
+                      label={`Listen to ${converterResult.target}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSaveToFlashcards({
+                          target: converterResult.target,
+                          en: converterResult.input,
+                          article: converterResult.article,
+                          note: converterResult.ruleLabel
+                        })
+                      }
+                      disabled={savedFlashcardSet.has(
+                        converterResult.target.trim().toLowerCase()
+                      )}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold transition-all ${
+                        savedFlashcardSet.has(
+                          converterResult.target.trim().toLowerCase()
+                        )
+                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                          : "bg-amber-500 hover:bg-amber-400 text-slate-950"
+                      }`}
+                    >
+                      {savedFlashcardSet.has(
+                        converterResult.target.trim().toLowerCase()
+                      ) ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Saved</span>
+                        </>
+                      ) : (
+                        <>
+                          <BookmarkPlus className="w-3.5 h-3.5" />
+                          <span>+ Flashcard</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="text-xs text-slate-300">
+                  <strong className="text-amber-300">{converterResult.ruleLabel}:</strong>{" "}
+                  {converterResult.note}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Mode Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -427,11 +628,42 @@ export function WordHacksPage() {
                           </div>
                         )}
                       </div>
-                      <AudioButton
-                        text={ex.article ? `${ex.article} ${ex.target}` : ex.target}
-                        size="sm"
-                        label={`Listen to ${ex.target}`}
-                      />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <AudioButton
+                          text={ex.article ? `${ex.article} ${ex.target}` : ex.target}
+                          size="sm"
+                          label={`Listen to ${ex.target}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSaveToFlashcards({
+                              target: ex.target,
+                              en: ex.en,
+                              article: ex.article || rule.gender,
+                              note: `${rule.englishEnding} → ${rule.targetEnding}`
+                            })
+                          }
+                          disabled={savedFlashcardSet.has(ex.target.trim().toLowerCase())}
+                          title={
+                            savedFlashcardSet.has(ex.target.trim().toLowerCase())
+                              ? "Saved to Flashcards"
+                              : "Save to Flashcards (+15 XP)"
+                          }
+                          className={`w-7 h-7 inline-flex items-center justify-center rounded-full border transition-all ${
+                            savedFlashcardSet.has(ex.target.trim().toLowerCase())
+                              ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                              : "bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500 hover:text-amber-300"
+                          }`}
+                          aria-label={`Save ${ex.target} to flashcards`}
+                        >
+                          {savedFlashcardSet.has(ex.target.trim().toLowerCase()) ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <BookmarkPlus className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -544,11 +776,42 @@ export function WordHacksPage() {
                           </div>
                         )}
                       </div>
-                      <AudioButton
-                        text={ex.article ? `${ex.article} ${ex.target}` : ex.target}
-                        size="sm"
-                        label={`Listen to ${ex.target}`}
-                      />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <AudioButton
+                          text={ex.article ? `${ex.article} ${ex.target}` : ex.target}
+                          size="sm"
+                          label={`Listen to ${ex.target}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSaveToFlashcards({
+                              target: ex.target,
+                              en: ex.en,
+                              article: ex.article,
+                              note: `${shift.englishSound} → ${shift.targetSound}`
+                            })
+                          }
+                          disabled={savedFlashcardSet.has(ex.target.trim().toLowerCase())}
+                          title={
+                            savedFlashcardSet.has(ex.target.trim().toLowerCase())
+                              ? "Saved to Flashcards"
+                              : "Save to Flashcards (+15 XP)"
+                          }
+                          className={`w-7 h-7 inline-flex items-center justify-center rounded-full border transition-all ${
+                            savedFlashcardSet.has(ex.target.trim().toLowerCase())
+                              ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                              : "bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-500 hover:text-emerald-300"
+                          }`}
+                          aria-label={`Save ${ex.target} to flashcards`}
+                        >
+                          {savedFlashcardSet.has(ex.target.trim().toLowerCase()) ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <BookmarkPlus className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
